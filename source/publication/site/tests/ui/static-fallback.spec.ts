@@ -140,17 +140,17 @@ test(
       const news = page.locator("#news");
       const entries = news.locator(".news-entry:visible");
       const archive = news.locator("summary");
-      await expect(news.locator(".news-entry")).toHaveCount(23);
+      await expect(news.locator(".news-entry")).toHaveCount(24);
       await expect(entries).toHaveCount(4);
-      await expect(entries.first()).toContainText("Gemini 4 Neon (high) averages 13.90 questions");
+      await expect(entries.first()).toContainText("GPT-6.2 Astra (high) averages 14.57 questions");
       await expect(entries.first().getByRole("link", { name: "View model results" })).toHaveAttribute(
         "href",
-        "/editions/1.1/models/gemini-4-neon-high/",
+        "/editions/1.1/models/gpt-6-2-astra-high/",
       );
-      await expect(archive).toHaveText("Older updates (19)");
+      await expect(archive).toHaveText("Older updates (20)");
       await expectMinimumSize(archive, 44);
       await archive.click();
-      await expect(entries).toHaveCount(23);
+      await expect(entries).toHaveCount(24);
       await expect(news.getByRole("link", { name: /Read article/ })).toBeVisible();
       await expectNoViewportOverflow(page);
       await archive.click();

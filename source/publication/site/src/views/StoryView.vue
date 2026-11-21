@@ -7,6 +7,21 @@ import { setRouteContext } from "@/lib/route-context";
 
 const newsEntries = [
   {
+    date: "2026-11-21",
+    displayDate: "21 November 2026",
+    title: "GPT-6.2 Astra (high) averages 14.57 questions in its first Deep20Bench run.",
+    summary:
+      "GPT-6.2 Astra placed fifth of 28 models in edition 1.1 and solved all 30 rounds without a format error. " +
+      "It matched Claude Fable 5.2’s question score. Fable placed fourth because its average had less uncertainty. " +
+      "GPT-6 Astra averaged 13.67 questions. On Door handle, GPT-6.2 Astra averaged 23.67 questions, " +
+      "up from 17.67 for GPT-6 Astra. On Eyebrow, it averaged 10.67, down from 12.67.",
+    link: {
+      type: "model",
+      editionId: "1.1",
+      modelId: "M-0043",
+    },
+  },
+  {
     date: "2026-11-20",
     displayDate: "20 November 2026",
     title: "Gemini 4 Neon (high) averages 13.90 questions in its first Deep20Bench run.",

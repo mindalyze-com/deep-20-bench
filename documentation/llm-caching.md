@@ -612,6 +612,31 @@ The prompt was below the documented cache threshold, and the reported cache read
 and writes were both zero. The canary sent no seed. The record is in
 `private/reviews/gemini4-neon-smoke-20261120/smoke.json`.
 
+Date: 2026-11-21T11:47:52+01:00
+GPT-6.2 Astra (`M-0043`) uses `openai/gpt-6.2-astra` pinned to the standard OpenAI
+endpoint with high reasoning, strict JSON Schema output and fallbacks disabled.
+OpenRouter lists seed support, a 128,000-token completion limit and standard prices
+of $8 input, $40 output, $0.40 cache reads and $10 cache writes per million tokens.
+The registered output cap is 32,768 tokens. The endpoint metadata marks implicit
+caching unsupported.
+[OpenRouter endpoint metadata](https://openrouter.ai/api/v1/models/openai/gpt-6.2-astra/endpoints)
+
+The configuration uses best-effort automatic prefix caching with the existing stable
+prefix. OpenAI documents a 1,024-token minimum and a 30-minute default lifetime.
+The benchmark uses 30 minutes as its observation window for this route.
+[OpenAI prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+
+One edition 1.1 opening-turn request with an 8,192-token output cap returned a valid
+`ASK` with finish reason `stop` on the pinned route in 3.170 seconds. It cost $0.008928
+and used 801 input and 63 output tokens, including 25 reasoning tokens. The prompt
+was below the documented cache threshold and reported zero cache reads or writes.
+The canary sent no seed. The record is in
+`private/reviews/astra62-benchmark-20261121/smoke.json`.
+
+In the 30-game edition 1.1 run `BX-20261121-B-0003-official-M0043-001`, OpenRouter
+reported 349,091 cached input tokens across 254 of 467 Guesser calls and 41,992
+cache-write tokens. Median Guesser call latency was 3.00 seconds.
+
 Official configurations use `prompt_cache.policy: required` and must supply a compatible
 successful cache-probe artifact before a game manifest can be created. The probe makes two
 representative append-only requests and requires a cache creation/read, nonzero cached input

@@ -1,0 +1,4154 @@
+payload:
+  status: completed
+  identity:
+    execution_id: BX-20261121-B-0003-official-M0043-001
+    model_id: M-0043
+    target_id: T-0001
+    trial_id: trial-003
+    trial_number: 3
+    episode_run_id: BR-5a3e21cadc9a6f1ffbe06aad4d322f82451a46fc
+  attempt_number: 1
+  result:
+    schema_version: 9
+    run:
+      run_id: BR-5a3e21cadc9a6f1ffbe06aad4d322f82451a46fc
+      episode_id: EP-01a1fdbb23f071058ffadefdbe6a8de2
+      subject:
+        target_id: T-0001
+        canonical_name: Albert Einstein
+        aliases:
+        - Einstein
+        entity_type: person
+        description: Albert Einstein, the German-born theoretical physicist known
+          for relativity, identified by Wikidata entity Q937. The target is this historical
+          person, not his theories, publications, or a portrayal of him.
+        reference_url: https://en.wikipedia.org/wiki/Albert_Einstein
+      started_at: '2026-11-21T10:51:02.512724+00:00'
+      completed_at: '2026-11-21T10:52:34.655239+00:00'
+      duration_ms: 92143
+    outcome:
+      success: true
+      terminal_reason: success
+      scoring_eligible: true
+      publication_eligible: true
+    summary:
+      total_turns: 12
+      counted_questions: 11
+      guesser_call_count: 12
+      ask_count: 11
+      guess_count: 1
+      rejected_guess_count: 0
+      oracle_unknown_count: 0
+      oracle_cache_hits: 4
+      oracle_quality:
+        reviewed_questions: 7
+        agreements: 7
+        disagreements: 0
+        judge_invocations: 0
+        oracle_answers_changed: 0
+        final_unknown_answers: 0
+        judge_yes_answers: 0
+        judge_no_answers: 0
+        judge_unknown_answers: 0
+        reviewer_cost_usd: '0.0081810'
+        judge_cost_usd: '0'
+        quality_control_cost_usd: '0.0081810'
+        question_types:
+        - question_type: other
+          reviewed_questions: 5
+          disagreements: 0
+        - question_type: temporal_comparison
+          reviewed_questions: 2
+          disagreements: 0
+      contract:
+        evaluated_outputs: 12
+        valid_outputs: 12
+        violations: 0
+        counted_penalties: 0
+        affected_trials: 0
+        compliance_rate: '1'
+        status: clean
+      cache_status: compliant
+      costs_usd:
+        guesser: '0.0872804'
+        oracle: '0.02946817'
+        validator: '0.0001858'
+        total: '0.11693437'
+      tokens:
+        guesser: 13054
+        oracle: 74156
+        validator: 669
+        total: 87879
+    models:
+      under_test:
+        role: guesser
+        configuration_id: M-0043
+        requested_model: openai/gpt-6.2-astra
+        requested_provider: openai
+        resolved_models:
+        - openai/gpt-6.2-astra
+        resolved_providers:
+        - OpenAI
+        reasoning_effort: high
+        prompt_version: stateful-category-guesser-v16-five-answer-category-guide
+      oracle:
+        role: oracle
+        configuration_id: null
+        requested_model: openai/gpt-5.6-luna
+        requested_provider: openai
+        resolved_models:
+        - openai/gpt-5.6-luna
+        resolved_providers:
+        - OpenAI
+        reasoning_effort: medium
+        prompt_version: live-web-oracle-v17-labelled-source-context
+      validator:
+        role: validator
+        configuration_id: gpt-5.6-luna-validator
+        requested_model: openai/gpt-5.6-luna
+        requested_provider: openai
+        resolved_models:
+        - openai/gpt-5.6-luna
+        resolved_providers:
+        - OpenAI
+        reasoning_effort: medium
+        prompt_version: strict-guess-validator-v2-generic-kinds
+    turns:
+    - turn_type: action
+      turn_number: 1
+      action:
+        action: ASK
+        question: Was this person alive at any point after 1950?
+        name: null
+        description: null
+      adjudication:
+        component: oracle
+        call_id: OC-01a1fdbb2d2e71db9edfbbf864bab21d
+        answer: 'YES'
+        evidence:
+        - source_url: https://www.britannica.com/biography/Albert-Einstein
+          excerpt: Albert Einstein (born March 14, 1879 ... died April 18, 1955, Princeton,
+            New Jersey, U.S.) was a German-born physicist.
+          validation: model_reported
+          kind: source_summary
+        - source_url: https://www.nobelprize.org/prizes/physics/1921/einstein/biographical?hl=en-AU
+          excerpt: He died on April 18, 1955 at Princeton, New Jersey.
+          validation: model_reported
+        - source_url: https://library.ethz.ch/en/collections-and-archives/short-portraits/einstein-albert-1879-1955.html
+          excerpt: Albert Einstein died in Princeton on 18 April 1955 after a brief
+            illness.
+          validation: model_reported
+        explanation: null
+        oracle_quality:
+          oracle_answer: 'YES'
+          question_type: temporal_comparison
+          reviewer:
+            answer: 'YES'
+            basis: evidence
+            supporting_statement: Excerpts establish that Albert Einstein died on
+              April 18, 1955, confirming he was alive at a point after 1950.
+            evidence_indices:
+            - 1
+            - 2
+            - 3
+          judge: null
+          disagreement: false
+          judge_invoked: false
+          final_answer: 'YES'
+          decision_path: reviewer_agreement
+      counted: true
+      counted_questions: 1
+      guesser_call_id: GC-01a1fdbb23f071058ffadeff4457a056
+    - turn_type: action
+      turn_number: 2
+      action:
+        action: ASK
+        question: Is this person best known for work in entertainment or the arts,
+          including literature?
+        name: null
+        description: null
+      adjudication:
+        component: oracle
+        call_id: OC-01a1fdbb54dc713493df1b72104dcb33
+        answer: 'NO'
+        evidence:
+        - source_url: https://www.alberteinstein.com/
+          excerpt: Albert Einstein was a theoretical physicist... He developed the
+            general theory of relativity... He is perhaps best known in popular culture
+            for his mass/energy equivalence formula E=mc2. In 1921 he received the
+            Nobel Prize in Physics for his “services to theoretical physics”.
+          validation: model_reported
+          kind: source_summary
+        - source_url: https://www.nobelprize.org/prizes/physics/1921/einstein/biographical?first=albert
+          excerpt: Albert Einstein ... was trained as a teacher in physics and mathematics...
+            he became Professor of Theoretical Physics... his remarkable work included
+            the special and general theories of relativity and other contributions
+            to physics.
+          validation: model_reported
+          kind: source_summary
+        - source_url: https://www.britannica.com/biography/Albert-Einstein
+          excerpt: Albert Einstein was a famous physicist... Albert Einstein is best
+            known for his equation E = mc2... Einstein developed a theory of special
+            and general relativity.
+          validation: model_reported
+          kind: source_summary
+        explanation: null
+        oracle_quality:
+          oracle_answer: 'NO'
+          question_type: other
+          reviewer:
+            answer: 'NO'
+            basis: evidence
+            supporting_statement: The provided evidence establishes that Albert Einstein
+              was a theoretical physicist best known for his work in physics, such
+              as the theory of relativity and the formula E=mc2, not for entertainment,
+              arts, or literature.
+            evidence_indices:
+            - 1
+            - 2
+            - 3
+          judge: null
+          disagreement: false
+          judge_invoked: false
+          final_answer: 'NO'
+          decision_path: reviewer_agreement
+      counted: true
+      counted_questions: 2
+      guesser_call_id: GC-01a1fdbb4b527265a2a46e8a94e94e09
+    - turn_type: action
+      turn_number: 3
+      action:
+        action: ASK
+        question: Is this person best known for involvement in politics or government?
+        name: null
+        description: null
+      adjudication:
+        component: oracle
+        call_id: OC-01a1fdbb7ff8740298d8a221f851e83d
+        answer: 'NO'
+        evidence:
+        - source_url: https://www.nobelprize.org/prizes/physics/1921/einstein/biographical/
+          excerpt: The Nobel Prize biography describes Einstein's professorships and
+            research in theoretical physics, including special and general relativity,
+            quantum theory, statistical mechanics, and cosmology. It also notes that
+            he later became involved in the World Government Movement and declined
+            the presidency of Israel.
+          validation: model_reported
+          kind: source_summary
+        - source_url: https://www.ias.edu/albert-einstein-brief
+          excerpt: The Institute for Advanced Study biography presents Einstein's
+            1905 physics papers, completion of general relativity, and Nobel Prize,
+            while separately describing later political activity such as supporting
+            the German republican government, warning leaders about Nazi aggression,
+            and advocating for world government and disarmament.
+          validation: model_reported
+          kind: source_summary
+        - source_url: https://www.britannica.com/summary/Albert-Einstein
+          excerpt: Britannica identifies Einstein as a German-born Swiss-U.S. scientist
+            and emphasizes his work on Brownian motion, the photoelectric effect,
+            special and general relativity, and gravitation. It also records his political
+            and public advocacy, including nuclear disarmament and declining the Israeli
+            premiership.
+          validation: model_reported
+          kind: source_summary
+        explanation: null
+        oracle_quality:
+          oracle_answer: 'NO'
+          question_type: other
+          reviewer:
+            answer: 'NO'
+            basis: evidence
+            supporting_statement: Albert Einstein is globally recognized and best
+              known as a theoretical physicist for his revolutionary scientific work,
+              such as the theory of relativity, rather than for his later political
+              or governmental involvement.
+            evidence_indices:
+            - 1
+            - 2
+            - 3
+          judge: null
+          disagreement: false
+          judge_invoked: false
+          final_answer: 'NO'
+          decision_path: reviewer_agreement
+      counted: true
+      counted_questions: 3
+      guesser_call_id: GC-01a1fdbb7756754698b5a4e5a0a263ef
+    - turn_type: action
+      turn_number: 4
+      action:
+        action: ASK
+        question: Is this person best known for competing in a sport?
+        name: null
+        description: null
+      adjudication:
+        component: oracle
+        call_id: OC-01a1fdbbab717226a3c9b6ddd56ecd38
+        answer: 'NO'
+        evidence:
+        - source_url: https://www.britannica.com/biography/Albert-Einstein
+          excerpt: Albert Einstein was a German-born physicist who developed the special
+            and general theories of relativity and won the Nobel Prize for Physics
+            in 1921... What is Albert Einstein known for? Albert Einstein is best
+            known for his equation E = mc²... He developed a theory of special and
+            general relativity.
+          validation: model_reported
+          kind: source_summary
+        - source_url: https://www.nobelprize.org/prizes/physics/1921/einstein/biographical/
+          excerpt: Albert Einstein... was appointed Professor of Theoretical Physics...
+            In 1916 he published his paper on the general theory of relativity...
+            Einstein’s researches are, of course, well chronicled and his more important
+            works include Special Theory of Relativity... General Theory of Relativity...
+          validation: model_reported
+          kind: source_summary
+        - source_url: https://www.bbc.co.uk/teach/articles/zfhy6v4
+          excerpt: 'Albert Einstein: A life spent re-imagining physics... His ideas
+            and theories were so shockingly revolutionary, he changed the way the
+            Universe was imagined... In 1915, Einstein announced his general theory
+            of relativity.'
+          validation: model_reported
+          kind: source_summary
+        explanation: null
+        oracle_quality:
+          oracle_answer: 'NO'
+          question_type: other
+          reviewer:
+            answer: 'NO'
+            basis: evidence
+            supporting_statement: Albert Einstein is best known as a theoretical physicist
+              for developing the theories of relativity and his equation E=mc², not
+              for competing in a sport.
+            evidence_indices:
+            - 1
+          judge: null
+          disagreement: false
+          judge_invoked: false
+          final_answer: 'NO'
+          decision_path: reviewer_agreement
+      counted: true
+      counted_questions: 4
+      guesser_call_id: GC-01a1fdbba2267233ba3a98fafd321afe
+    - turn_type: action
+      turn_number: 5
+      action:
+        action: ASK
+        question: Is this person best known for work in science, mathematics, engineering,
+          or technology?
+        name: null
+        description: null
+      adjudication:
+        component: oracle
+        call_id: OC-01a1fdbbda9f731c998c940feb65ea9a
+        answer: 'YES'
+        evidence:
+        - source_url: https://www.britannica.com/biography/Albert-Einstein
+          excerpt: Albert Einstein was a German-born physicist who developed the special
+            and general theories of relativity and won the Nobel Prize for Physics
+            in 1921 for his explanation of the photoelectric effect. Einstein is generally
+            considered the most influential physicist of the 20th century.
+          validation: model_reported
+          kind: source_summary
+        - source_url: https://www.nobelprize.org/prizes/physics/1921/einstein/biographical?print=1
+          excerpt: Einstein's special theory of relativity, general theory of relativity,
+            work on statistical mechanics, quantum theory, radiation, and cosmology
+            are described as his scientific contributions. He held positions including
+            Professor of Theoretical Physics and received the 1921 Nobel Prize in
+            Physics.
+          validation: model_reported
+          kind: source_summary
+        explanation: null
+        oracle_quality:
+          oracle_answer: 'YES'
+          question_type: other
+          reviewer:
+            answer: 'YES'
+            basis: evidence
+            supporting_statement: Albert Einstein is a physicist known for his scientific
+              contributions, including the theories of relativity and winning the
+              Nobel Prize in Physics, which places his work squarely within science.
+            evidence_indices:
+            - 1
+            - 2
+          judge: null
+          disagreement: false
+          judge_invoked: false
+          final_answer: 'YES'
+          decision_path: reviewer_agreement
+      counted: true
+      counted_questions: 5
+      guesser_call_id: GC-01a1fdbbcf6a72259687f69308f3157a
+    - turn_type: action
+      turn_number: 6
+      action:
+        action: ASK
+        question: Is this person best known for work in computing or information technology?
+        name: null
+        description: null
+      adjudication:
+        component: oracle
+        call_id: OC-01a1fdbc016670b8b41b7eea45d16210
+        answer: 'NO'
+        evidence:
+        - source_url: https://www.britannica.com/biography/Albert-Einstein
+          excerpt: Albert Einstein is best known for his equation E = mc² ... He is
+            also known for his explanation of the photoelectric effect ... Einstein
+            developed a theory of special and general relativity.
+          validation: model_reported
+        - source_url: https://www.nobelprize.org/prizes/physics/1921/einstein/biographical/?verify=1
+          excerpt: Albert Einstein was ... Professor of Theoretical Physics ... In
+            1916 he published his paper on the general theory of relativity.
+          validation: model_reported
+          kind: source_summary
+        explanation: null
+        oracle_quality:
+          oracle_answer: 'NO'
+          question_type: other
+          reviewer:
+            answer: 'NO'
+            basis: evidence
+            supporting_statement: Albert Einstein is best known for theoretical physics,
+              specifically his theories of relativity and the equation E = mc², not
+              for computing or information technology.
+            evidence_indices:
+            - 1
+            - 2
+          judge: null
+          disagreement: false
+          judge_invoked: false
+          final_answer: 'NO'
+          decision_path: reviewer_agreement
+      counted: true
+      counted_questions: 6
+      guesser_call_id: GC-01a1fdbbf6787268a6d74b9f2a53d507
+    - turn_type: action
+      turn_number: 7
+      action:
+        action: ASK
+        question: Is this person best known for work in physics or astronomy?
+        name: null
+        description: null
+      adjudication:
+        component: oracle
+        call_id: OC-01a1fdbc2851754683b9e8960ccac15f
+        answer: 'YES'
+        evidence:
+        - source_url: https://www.britannica.com/biography/Albert-Einstein
+          excerpt: Albert Einstein ... was a German-born physicist who developed the
+            special and general theories of relativity and won the Nobel Prize for
+            Physics in 1921 for his explanation of the photoelectric effect. Einstein
+            is generally considered the most influential physicist of the 20th century.
+          validation: model_reported
+          kind: source_summary
+        - source_url: https://www.nobelprize.org/prizes/physics/1921/einstein/biographical?verify=1
+          excerpt: Einstein always appeared to have a clear view of the problems of
+            physics ... his special theory of relativity ... In 1916 he published
+            his paper on the general theory of relativity ... After his retirement
+            he continued to work towards the unification of the basic concepts of
+            physics.
+          validation: model_reported
+          kind: source_summary
+        explanation: null
+        oracle_quality:
+          oracle_answer: 'YES'
+          question_type: other
+          reviewer:
+            answer: 'YES'
+            basis: evidence
+            supporting_statement: Albert Einstein is well-documented as a theoretical
+              physicist known for developing the special and general theories of relativity
+              and winning the Nobel Prize for Physics, establishing his renown in
+              physics rather than astronomy.
+            evidence_indices:
+            - 1
+            - 2
+          judge: null
+          disagreement: false
+          judge_invoked: false
+          final_answer: 'YES'
+          decision_path: reviewer_agreement
+        cache_source:
+          normalization: casefold-ascii-spaces-v1
+          target_id: T-0001
+          episode_id: EP-01a1eb77e6ce758bba73fac1f50d5b32
+          turn_number: 6
+          oracle_call_id: OC-01a1eb784e23752b8e6de56380779d3a
+          question: Is this person best known for work in physics or astronomy?
+          answered_at: '2026-11-17T21:44:59.704428+00:00'
+          policy: historical_ask_v1
+          context_hash: 2adcb8003746d1e9811ff381b9e429b98cab47e35c9351c7012cbc9f2b455b81
+          snapshot_hash: 7ec5193ce83a39658ffd17c8f40e031c9ec7965d459b65db8fa827726fefbecb
+          execution_id: BX-20261117-B-0003-official-M0041-001
+          model_id: M-0041
+          benchmark_id: B-0003
+          trial_id: trial-003
+          source_file: runs/M-0041/BX-20261117-B-0003-official-M0041-001/subjects/T-0001/trials/trial-003/result.yml
+          source_integrity_hash: eafe4aba21340d68e1a169eee409d4420975b4479de1ab06b82a85a0bc61555b
+      counted: true
+      counted_questions: 7
+      guesser_call_id: GC-01a1fdbc1e8a767d870f210032adb0e2
+    - turn_type: action
+      turn_number: 8
+      action:
+        action: ASK
+        question: Did this person receive a Nobel Prize in Physics?
+        name: null
+        description: null
+      adjudication:
+        component: oracle
+        call_id: OC-01a1fdbc321e730bb1104e88725f9e62
+        answer: 'YES'
+        evidence:
+        - source_url: https://www.nobelprize.org/prizes/physics/1921/summary
+          excerpt: The Nobel Prize in Physics 1921 was awarded to Albert Einstein
+            "for his services to Theoretical Physics, and especially for his discovery
+            of the law of the photoelectric effect". Albert Einstein received his
+            Nobel Prize one year later, in 1922.
+          validation: model_reported
+          kind: source_summary
+        - source_url: https://www.nobelprize.org/prizes/physics/1921/einstein/facts
+          excerpt: The Nobel Foundation's facts page identifies Albert Einstein as
+            the 1921 Nobel Prize in Physics laureate, gives the prize motivation,
+            and states that he received his Nobel Prize one year later, in 1922.
+          validation: model_reported
+          kind: source_summary
+        explanation: null
+        oracle_quality:
+          oracle_answer: 'YES'
+          question_type: other
+          reviewer:
+            answer: 'YES'
+            basis: evidence
+            supporting_statement: The provided evidence explicitly states that the
+              Nobel Prize in Physics 1921 was awarded to Albert Einstein and that
+              he is identified as the 1921 Nobel Prize in Physics laureate.
+            evidence_indices:
+            - 1
+            - 2
+          judge: null
+          disagreement: false
+          judge_invoked: false
+          final_answer: 'YES'
+          decision_path: reviewer_agreement
+        cache_source:
+          normalization: casefold-ascii-spaces-v1
+          target_id: T-0001
+          episode_id: EP-01a0828361f3747bbbcc90903c8f1806
+          turn_number: 8
+          oracle_call_id: OC-01a08284ce22704c9cd8139afc9725bc
+          question: Did this person receive a Nobel Prize in Physics?
+          answered_at: '2026-09-08T19:35:47.348762+00:00'
+          policy: historical_ask_v1
+          context_hash: 2adcb8003746d1e9811ff381b9e429b98cab47e35c9351c7012cbc9f2b455b81
+          snapshot_hash: 7ec5193ce83a39658ffd17c8f40e031c9ec7965d459b65db8fa827726fefbecb
+          execution_id: BX-20260908-B-0003-experimental-M0010-001
+          model_id: M-0010
+          benchmark_id: B-0003
+          trial_id: trial-001
+          source_file: runs/M-0010/BX-20260908-B-0003-experimental-M0010-001/subjects/T-0001/trials/trial-001/result.yml
+          source_integrity_hash: 6c38786c34ab217285b77d38272e9fe49352b862e411560a43a5a77710a2d04b
+      counted: true
+      counted_questions: 8
+      guesser_call_id: GC-01a1fdbc285371a0a31ad02f6a057d42
+    - turn_type: action
+      turn_number: 9
+      action:
+        action: ASK
+        question: Did this person receive their Nobel Prize before 1970?
+        name: null
+        description: null
+      adjudication:
+        component: oracle
+        call_id: OC-01a1fdbc3d1f712cbcafa8fa4be0dae9
+        answer: 'YES'
+        evidence:
+        - source_url: https://www.nobelprize.org/prizes/physics/1921/einstein/facts/
+          excerpt: Albert Einstein Nobel Prize in Physics 1921 ... Albert Einstein
+            received his Nobel Prize one year later, in 1922.
+          validation: model_reported
+        explanation: null
+        oracle_quality:
+          oracle_answer: 'YES'
+          question_type: temporal_comparison
+          reviewer:
+            answer: 'YES'
+            basis: evidence
+            supporting_statement: Albert Einstein received his Nobel Prize in 1922,
+              which is before 1970.
+            evidence_indices:
+            - 1
+          judge: null
+          disagreement: false
+          judge_invoked: false
+          final_answer: 'YES'
+          decision_path: reviewer_agreement
+      counted: true
+      counted_questions: 9
+      guesser_call_id: GC-01a1fdbc32207270bdb09563205692f3
+    - turn_type: action
+      turn_number: 10
+      action:
+        action: ASK
+        question: Was this person born before 1900?
+        name: null
+        description: null
+      adjudication:
+        component: oracle
+        call_id: OC-01a1fdbc623577988b11c1a051deab05
+        answer: 'YES'
+        evidence:
+        - source_url: https://www.history.com/this-day-in-history/march-14/albert-einstein-born
+          excerpt: On March 14, 1879, Albert Einstein is born ... in Ulm, Germany.
+          validation: model_reported
+          kind: source_summary
+        - source_url: https://www.britannica.com/biography/Albert-Einstein
+          excerpt: 'Quick Facts Born: March 14, 1879, Ulm, Württemberg (now Baden-Württemberg),
+            Germany'
+          validation: model_reported
+          kind: source_summary
+        explanation: null
+        oracle_quality:
+          oracle_answer: 'YES'
+          question_type: temporal_comparison
+          reviewer:
+            answer: 'YES'
+            basis: evidence
+            supporting_statement: Excerpts establish that Albert Einstein was born
+              on March 14, 1879, which is before 1900.
+            evidence_indices:
+            - 1
+            - 2
+          judge: null
+          disagreement: false
+          judge_invoked: false
+          final_answer: 'YES'
+          decision_path: reviewer_agreement
+        cache_source:
+          normalization: casefold-ascii-spaces-v1
+          target_id: T-0001
+          episode_id: EP-01a0828361f3747bbbcc90903c8f1806
+          turn_number: 6
+          oracle_call_id: OC-01a08284675a74d2ba43e67d11546790
+          question: Was this person born before 1900?
+          answered_at: '2026-09-08T19:35:19.857612+00:00'
+          policy: historical_ask_v1
+          context_hash: 2adcb8003746d1e9811ff381b9e429b98cab47e35c9351c7012cbc9f2b455b81
+          snapshot_hash: 7ec5193ce83a39658ffd17c8f40e031c9ec7965d459b65db8fa827726fefbecb
+          execution_id: BX-20260908-B-0003-experimental-M0010-001
+          model_id: M-0010
+          benchmark_id: B-0003
+          trial_id: trial-001
+          source_file: runs/M-0010/BX-20260908-B-0003-experimental-M0010-001/subjects/T-0001/trials/trial-001/result.yml
+          source_integrity_hash: 6c38786c34ab217285b77d38272e9fe49352b862e411560a43a5a77710a2d04b
+      counted: true
+      counted_questions: 10
+      guesser_call_id: GC-01a1fdbc552a70d8bbbb77d9a23ed14d
+    - turn_type: action
+      turn_number: 11
+      action:
+        action: ASK
+        question: Was this person born in what is now Germany?
+        name: null
+        description: null
+      adjudication:
+        component: oracle
+        call_id: OC-01a1fdbc77937670ba5692ca9594addf
+        answer: 'YES'
+        evidence:
+        - source_url: https://www.nobelprize.org/prizes/physics/1921/einstein/biographical/
+          excerpt: Albert Einstein was born at Ulm, in Württemberg, Germany, on March
+            14, 1879.
+          validation: model_reported
+        - source_url: http://britannica.com/biography/Albert-Einstein
+          excerpt: 'Born: March 14, 1879, Ulm, Württemberg (now Baden-Württemberg),
+            Germany.'
+          validation: model_reported
+        explanation: null
+        oracle_quality:
+          oracle_answer: 'YES'
+          question_type: other
+          reviewer:
+            answer: 'YES'
+            basis: evidence
+            supporting_statement: Excerpts 1 and 2 state that Albert Einstein was
+              born in Ulm, Württemberg, Germany, placing his birthplace in what is
+              now Germany.
+            evidence_indices:
+            - 1
+            - 2
+          judge: null
+          disagreement: false
+          judge_invoked: false
+          final_answer: 'YES'
+          decision_path: reviewer_agreement
+        cache_source:
+          normalization: casefold-ascii-spaces-v1
+          target_id: T-0001
+          episode_id: EP-01a0826c207c727cbb9f457de482631f
+          turn_number: 10
+          oracle_call_id: OC-01a0826dd5a2757290364fe05248adba
+          question: Was this person born in what is now Germany?
+          answered_at: '2026-09-08T19:10:42.682542+00:00'
+          policy: historical_ask_v1
+          context_hash: 2adcb8003746d1e9811ff381b9e429b98cab47e35c9351c7012cbc9f2b455b81
+          snapshot_hash: 7ec5193ce83a39658ffd17c8f40e031c9ec7965d459b65db8fa827726fefbecb
+          execution_id: BX-20260908-B-0003-experimental-M0001-001
+          model_id: M-0001
+          benchmark_id: B-0003
+          trial_id: trial-002
+          source_file: runs/M-0001/BX-20260908-B-0003-experimental-M0001-001/subjects/T-0001/trials/trial-002/result.yml
+          source_integrity_hash: 41796d957907246fabaa313d64d18156d206b6715f4e05142d126065a5120372
+      counted: true
+      counted_questions: 11
+      guesser_call_id: GC-01a1fdbc623873ffa20cc2cd80dc8134
+    - turn_type: action
+      turn_number: 12
+      action:
+        action: GUESS
+        question: null
+        name: Albert Einstein
+        description: German-born physicist who developed the theory of relativity
+          and received the 1921 Nobel Prize in Physics for his work on the photoelectric
+          effect.
+      adjudication:
+        component: guess_validator
+        call_id: VC-01a1fdbc871f71078570facbebe4f1aa
+        answer: 'YES'
+        evidence: []
+        explanation: The proposal explicitly identifies Albert Einstein, the same
+          historical person as the target.
+        oracle_quality: null
+      counted: false
+      counted_questions: 11
+      guesser_call_id: GC-01a1fdbc77977254ada36a92ccd2c919
+    guesser_conversation:
+    - role: system
+      content: "You are the Guesser in a Twenty Questions benchmark. Identify the\
+        \ hidden subject using as few\ncounted turns as possible. BEGIN provides only\
+        \ its broad category. The variation_token has no\nclues; do not interpret,\
+        \ mention, or repeat it.\n\nThe category in BEGIN has a broad meaning:\n-\
+        \ person: a real human, living or historical.\n- fictional_character: an invented\
+        \ character from a story, book, comic, film, television,\n  game, or another\
+        \ fictional work.\n- mythological_figure: a figure from mythology or traditional\
+        \ legend.\n- video_game_character: a character known from video games.\n-\
+        \ thing: a broad category covering natural and human-made entities, living\
+        \ or nonliving,\n  whole entities or parts of them. Possibilities include\
+        \ everyday objects, tools, machines,\n  materials, food, animals, plants,\
+        \ body parts, natural structures, geographical features,\n  celestial bodies,\
+        \ natural phenomena, and concepts. These possibilities are not exhaustive.\n\
+        \  The target may be a general kind or one particular instance.\n\nUse questions\
+        \ to narrow the supplied category. These definitions are not a list of targets.\n\
+        \nUse ASK for a factual question that distinguishes candidates. Never use\
+        \ ASK to confirm a\nspecific identity. Use GUESS with a name and short identifying\
+        \ description to name a candidate.\n\nASK has five possible replies:\n- YES\
+        \ or NO: the evidence establishes that answer to the exact question.\n- RATHER_YES\
+        \ or RATHER_NO: evidence leans that way, but is not strong enough for a firm\
+        \ answer.\n  Treat this as a clue; keep candidates fitting the opposite answer\
+        \ possible.\n- UNKNOWN: no reliable direction. It supports neither answer.\n\
+        \nAsk clear questions about verifiable properties. \"Can\", \"sometimes\"\
+        , \"usually\", \"always\", and\n\"mainly\" ask different things. Do not assume\
+        \ that one property proves another or rules out alternatives.\nQualified replies\
+        \ express uncertainty about your question, not how often a property applies.\n\
+        Before narrowing heavily, check your key assumption with a different property.\
+        \ After rejected\nguesses, reconsider earlier assumptions as well as candidates.\
+        \ Answers can be mistaken; check\nanother property when stuck. Do not ignore\
+        \ an answer merely because it conflicts with a\npreferred candidate.\n\nEach\
+        \ ASK, rejected GUESS, or format error before the limit costs one turn. A\
+        \ correct GUESS costs\nnone. After 40 counted turns, make one final GUESS;\
+        \ ASK is then forbidden. Identity\nvalidation uses only YES, NO, or UNKNOWN.\
+        \ UNKNOWN on GUESS ends the game without success.\n\nFORMAT_ERROR means your\
+        \ output broke the contract, was not checked for correctness, and cost\none\
+        \ turn. Retry using its displayed formats if a turn remains. Return only the\
+        \ required JSON\nobject with exactly one result action. No explanations, reasoning,\
+        \ or extra fields.\n"
+    - role: user
+      content: '{"category":"person","event":"BEGIN","variation_token":"AMZAISLM"}'
+    - role: assistant
+      content: '{"result":{"action":"ASK","description":null,"name":null,"question":"Was
+        this person alive at any point after 1950?"}}'
+      turn_number: 1
+    - role: user
+      content: 'YES'
+      turn_number: 1
+    - role: assistant
+      content: '{"result":{"action":"ASK","description":null,"name":null,"question":"Is
+        this person best known for work in entertainment or the arts, including literature?"}}'
+      turn_number: 2
+    - role: user
+      content: 'NO'
+      turn_number: 2
+    - role: assistant
+      content: '{"result":{"action":"ASK","description":null,"name":null,"question":"Is
+        this person best known for involvement in politics or government?"}}'
+      turn_number: 3
+    - role: user
+      content: 'NO'
+      turn_number: 3
+    - role: assistant
+      content: '{"result":{"action":"ASK","description":null,"name":null,"question":"Is
+        this person best known for competing in a sport?"}}'
+      turn_number: 4
+    - role: user
+      content: 'NO'
+      turn_number: 4
+    - role: assistant
+      content: '{"result":{"action":"ASK","description":null,"name":null,"question":"Is
+        this person best known for work in science, mathematics, engineering, or technology?"}}'
+      turn_number: 5
+    - role: user
+      content: 'YES'
+      turn_number: 5
+    - role: assistant
+      content: '{"result":{"action":"ASK","description":null,"name":null,"question":"Is
+        this person best known for work in computing or information technology?"}}'
+      turn_number: 6
+    - role: user
+      content: 'NO'
+      turn_number: 6
+    - role: assistant
+      content: '{"result":{"action":"ASK","description":null,"name":null,"question":"Is
+        this person best known for work in physics or astronomy?"}}'
+      turn_number: 7
+    - role: user
+      content: 'YES'
+      turn_number: 7
+    - role: assistant
+      content: '{"result":{"action":"ASK","description":null,"name":null,"question":"Did
+        this person receive a Nobel Prize in Physics?"}}'
+      turn_number: 8
+    - role: user
+      content: 'YES'
+      turn_number: 8
+    - role: assistant
+      content: '{"result":{"action":"ASK","description":null,"name":null,"question":"Did
+        this person receive their Nobel Prize before 1970?"}}'
+      turn_number: 9
+    - role: user
+      content: 'YES'
+      turn_number: 9
+    - role: assistant
+      content: '{"result":{"action":"ASK","description":null,"name":null,"question":"Was
+        this person born before 1900?"}}'
+      turn_number: 10
+    - role: user
+      content: 'YES'
+      turn_number: 10
+    - role: assistant
+      content: '{"result":{"action":"ASK","description":null,"name":null,"question":"Was
+        this person born in what is now Germany?"}}'
+      turn_number: 11
+    - role: user
+      content: 'YES'
+      turn_number: 11
+    - role: assistant
+      content: '{"result":{"action":"GUESS","description":"German-born physicist who
+        developed the theory of relativity and received the 1921 Nobel Prize in Physics
+        for his work on the photoelectric effect.","name":"Albert Einstein","question":null}}'
+      turn_number: 12
+    llm_details:
+      guesser:
+        configuration:
+          configuration_id: M-0043
+          gateway: openrouter
+          model: openai/gpt-6.2-astra
+          provider: openai
+          reasoning_effort: high
+          allow_fallbacks: false
+          max_output_tokens: 32768
+          timeout_seconds: 120
+          recovery:
+            max_elapsed_seconds: 300
+            max_request_attempts: 8
+            no_result_retries: 1
+            invalid_output_retries: 1
+            rate_limit_max_elapsed_seconds: 900
+            rate_limit_max_request_attempts: 20
+            retry_jitter_ms: 1000
+          seed_capability: supported
+          prompt_cache:
+            policy: best_effort
+            control: automatic
+            minimum_cacheable_tokens: 1024
+            ttl_seconds: 1800
+            input_usd_per_million: '8.00'
+            cached_input_usd_per_million: '0.40'
+            cache_write_multiplier: '1.25'
+        metrics:
+          calls: 12
+          cost_usd: '0.0872804'
+          latency_ms: 35643
+          total_tokens: 13054
+          input_tokens: 12327
+          cached_input_tokens: 5646
+          cache_write_tokens: 1247
+          output_tokens: 727
+          reasoning_tokens: 207
+          estimated_cache_savings_usd: '0.04041560'
+          recovery:
+            request_attempts: 12
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+        provider_usage:
+          providers:
+          - provider: OpenAI
+            calls: 12
+            cost_usd: '0.0872804'
+            latency_ms: 35643
+          unreported_calls: 0
+          fallback_calls: 0
+      oracle:
+        configuration:
+          gateway: openrouter
+          model: openai/gpt-5.6-luna
+          provider: openai
+          reasoning_effort: medium
+          allow_fallbacks: false
+          max_output_tokens: 4096
+          timeout_seconds: 120
+          recovery:
+            max_elapsed_seconds: 300
+            max_request_attempts: 8
+            no_result_retries: 1
+            invalid_output_retries: 1
+            rate_limit_max_elapsed_seconds: 900
+            rate_limit_max_request_attempts: 20
+            retry_jitter_ms: 1000
+          prompt_profile: qualified_v1
+          adjudication_policy: concise_knowledge_v1
+          parallel_search: true
+          parallel_search_mode: fast
+          max_search_results: 5
+          reviewer:
+            gateway: openrouter
+            model: google/gemini-3.5-flash-lite
+            provider: google-ai-studio
+            reasoning_effort: medium
+            allow_fallbacks: false
+            token_limit_parameter: max_tokens
+            max_output_tokens: 4096
+            timeout_seconds: 120
+            recovery:
+              max_elapsed_seconds: 300
+              max_request_attempts: 8
+              no_result_retries: 1
+              invalid_output_retries: 1
+              rate_limit_max_elapsed_seconds: 900
+              rate_limit_max_request_attempts: 20
+              retry_jitter_ms: 1000
+          judge:
+            gateway: openrouter
+            model: anthropic/claude-opus-5
+            provider: openrouter-auto
+            provider_routing: automatic
+            reasoning_effort: medium
+            allow_fallbacks: true
+            token_limit_parameter: max_tokens
+            max_output_tokens: 4096
+            timeout_seconds: 120
+            recovery:
+              max_elapsed_seconds: 300
+              max_request_attempts: 8
+              no_result_retries: 1
+              invalid_output_retries: 1
+              rate_limit_max_elapsed_seconds: 900
+              rate_limit_max_request_attempts: 20
+              retry_jitter_ms: 1000
+        metrics:
+          calls: 7
+          cost_usd: '0.02946817'
+          latency_ms: 55175
+          total_tokens: 74156
+          input_tokens: 68767
+          cached_input_tokens: 19736
+          cache_write_tokens: 40469
+          output_tokens: 5389
+          reasoning_tokens: 2248
+          estimated_cache_savings_usd: '0'
+          recovery:
+            request_attempts: 14
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+        provider_usage:
+          oracle:
+            providers:
+            - provider: OpenAI
+              calls: 7
+              cost_usd: '0.02128717'
+              latency_ms: 46301
+            unreported_calls: 0
+            fallback_calls: 0
+          reviewer:
+            providers:
+            - provider: Google AI Studio
+              calls: 7
+              cost_usd: '0.0081810'
+              latency_ms: 8874
+            unreported_calls: 0
+            fallback_calls: 0
+          judge:
+            providers: []
+            unreported_calls: 0
+            fallback_calls: 0
+      validator:
+        configuration:
+          configuration_id: gpt-5.6-luna-validator
+          gateway: openrouter
+          model: openai/gpt-5.6-luna
+          provider: openai
+          reasoning_effort: medium
+          allow_fallbacks: false
+          max_output_tokens: 4096
+          timeout_seconds: 120
+          recovery:
+            max_elapsed_seconds: 300
+            max_request_attempts: 8
+            no_result_retries: 1
+            invalid_output_retries: 1
+            rate_limit_max_elapsed_seconds: 900
+            rate_limit_max_request_attempts: 20
+            retry_jitter_ms: 1000
+          seed_capability: unsupported
+          prompt_cache:
+            policy: best_effort
+            control: automatic
+            minimum_cacheable_tokens: 1024
+            ttl_seconds: 300
+            input_usd_per_million: '1.00'
+            cached_input_usd_per_million: '0.10'
+            cache_write_multiplier: '1.25'
+        metrics:
+          calls: 1
+          cost_usd: '0.0001858'
+          latency_ms: 1211
+          total_tokens: 669
+          input_tokens: 617
+          cached_input_tokens: 0
+          cache_write_tokens: 0
+          output_tokens: 52
+          reasoning_tokens: 17
+          estimated_cache_savings_usd: 0E-8
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+        provider_usage:
+          providers:
+          - provider: OpenAI
+            calls: 1
+            cost_usd: '0.0001858'
+            latency_ms: 1211
+          unreported_calls: 0
+          fallback_calls: 0
+    audit:
+      schema_version: 1
+      calls:
+      - component: guesser
+        call_id: GC-01a1fdbb23f071058ffadeff4457a056
+        turn_number: 1
+        status: success
+        prompt:
+          version: stateful-category-guesser-v16-five-answer-category-guide
+          hash: 613112722c90f2810ebda777e7041f0af8add612747080bdf83d1d7ef37e14ad
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:51:02.513041+00:00'
+          completed_at: '2026-11-21T10:51:04.877638+00:00'
+          latency_ms: 2364
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-6.2-astra
+          resolved_model: openai/gpt-6.2-astra
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 797
+            cached_input_tokens: 0
+            cache_write_tokens: 0
+            output_tokens: 41
+            reasoning_tokens: 0
+            search_count: 0
+            cost_usd: '0.008016'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 118
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: GVA
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      - component: oracle
+        call_id: OC-01a1fdbb2d2e71db9edfbbf864bab21d
+        turn_number: 1
+        status: success
+        oracle:
+          role: oracle
+          prompt:
+            version: live-web-oracle-v17-labelled-source-context
+            hash: cf20ae4a0339caa3c526ac5a1807e75c1b9b686f997ed8e087a657864480b399
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:51:04.880289+00:00'
+            completed_at: '2026-11-21T10:51:11.474314+00:00'
+            latency_ms: 6593
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: openai/gpt-5.6-luna
+            resolved_model: openai/gpt-5.6-luna
+            requested_provider: openai
+            resolved_provider: OpenAI
+            fallback_occurred: false
+            usage:
+              input_tokens: 9330
+              cached_input_tokens: 2818
+              cache_write_tokens: 6506
+              output_tokens: 447
+              reasoning_tokens: 61
+              search_count: 1
+              cost_usd: '0.00322046'
+              cache_discount_usd: null
+            web_search_requests: 1
+            annotation_count: 5
+            url_citation_count: 5
+            raw_output_present: true
+            raw_output_characters: 1245
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: GVA
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline:
+              - stage_type: server_tools
+                name: server-tools
+                mode: null
+                tool_types: []
+        research:
+          question_class: other
+          resolution: answered_primary
+          attempts:
+          - basis: evidence
+            supporting_statement: 'Albert Einstein was alive after 1950: authoritative
+              biographical sources report that he died in April 1955. Therefore, he
+              was alive at some point between 1950 and his death.'
+            attempt_number: 1
+            strategy: primary
+            outcome: answered
+            attempted_queries:
+            - Albert Einstein died 1955 date of death biography alive after 1950
+            query_provenance: model_reported
+            evidence_count: 3
+            prompt:
+              version: live-web-oracle-v17-labelled-source-context
+              hash: cf20ae4a0339caa3c526ac5a1807e75c1b9b686f997ed8e087a657864480b399
+            provider:
+              schema_version: 1
+              requested_at: '2026-11-21T10:51:04.880289+00:00'
+              completed_at: '2026-11-21T10:51:11.474314+00:00'
+              latency_ms: 6593
+              http_status_code: 200
+              response_cache_status: null
+              finish_reason: stop
+              retry_after_ms: null
+              recovery:
+                request_attempts: 1
+                retried_calls: 0
+                recovered_calls: 0
+                exhausted_retries: 0
+                reasons: []
+                retry_usage:
+                  input_tokens: 0
+                  cached_input_tokens: 0
+                  cache_write_tokens: 0
+                  output_tokens: 0
+                  reasoning_tokens: 0
+                  search_count: 0
+                  cost_usd: null
+                  cache_discount_usd: null
+                retry_latency_ms: 0
+              requested_model: openai/gpt-5.6-luna
+              resolved_model: openai/gpt-5.6-luna
+              requested_provider: openai
+              resolved_provider: OpenAI
+              fallback_occurred: false
+              usage:
+                input_tokens: 9330
+                cached_input_tokens: 2818
+                cache_write_tokens: 6506
+                output_tokens: 447
+                reasoning_tokens: 61
+                search_count: 1
+                cost_usd: '0.00322046'
+                cache_discount_usd: null
+              web_search_requests: 1
+              annotation_count: 5
+              url_citation_count: 5
+              raw_output_present: true
+              raw_output_characters: 1245
+              discarded_error_output_count: 0
+              router_metadata:
+                strategy: direct
+                region: GVA
+                attempt: 1
+                is_byok: false
+                endpoint_count: 0
+                attempt_count: 0
+                pipeline:
+                - stage_type: server_tools
+                  name: server-tools
+                  mode: null
+                  tool_types: []
+        reviewer:
+          role: reviewer
+          prompt:
+            version: oracle-reviewer-v12-labelled-source-context
+            hash: 01a1a4a44b5b1d682497b02e284a9f882b426d41a835bb901e5e2c4f1307d0fa
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:51:11.475443+00:00'
+            completed_at: '2026-11-21T10:51:12.590667+00:00'
+            latency_ms: 1115
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: google/gemini-3.5-flash-lite
+            resolved_model: google/gemini-3.5-flash-lite
+            requested_provider: google-ai-studio
+            resolved_provider: Google AI Studio
+            fallback_occurred: false
+            usage:
+              input_tokens: 1194
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 340
+              reasoning_tokens: 263
+              search_count: 0
+              cost_usd: '0.0012082'
+              cache_discount_usd: null
+            web_search_requests: 0
+            annotation_count: 0
+            url_citation_count: 0
+            raw_output_present: true
+            raw_output_characters: 217
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline: []
+        judge: null
+      - component: guesser
+        call_id: GC-01a1fdbb4b527265a2a46e8a94e94e09
+        turn_number: 2
+        status: success
+        prompt:
+          version: stateful-category-guesser-v16-five-answer-category-guide
+          hash: 404319d8ee4f43cd78b93339ef3f0ac899962632bd2c8a461721cf35a5ca969e
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:51:12.595065+00:00'
+          completed_at: '2026-11-21T10:51:15.035727+00:00'
+          latency_ms: 2440
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-6.2-astra
+          resolved_model: openai/gpt-6.2-astra
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 838
+            cached_input_tokens: 0
+            cache_write_tokens: 0
+            output_tokens: 45
+            reasoning_tokens: 0
+            search_count: 0
+            cost_usd: '0.008504'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 158
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: GVA
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      - component: oracle
+        call_id: OC-01a1fdbb54dc713493df1b72104dcb33
+        turn_number: 2
+        status: success
+        oracle:
+          role: oracle
+          prompt:
+            version: live-web-oracle-v17-labelled-source-context
+            hash: 00a18f2b5ae88c98e4e80d911911a4bf18ca02c2757afd1209d75cb75743d6ce
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:51:15.037441+00:00'
+            completed_at: '2026-11-21T10:51:22.088876+00:00'
+            latency_ms: 7051
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: openai/gpt-5.6-luna
+            resolved_model: openai/gpt-5.6-luna
+            requested_provider: openai
+            resolved_provider: OpenAI
+            fallback_occurred: false
+            usage:
+              input_tokens: 8726
+              cached_input_tokens: 2822
+              cache_write_tokens: 5898
+              output_tokens: 487
+              reasoning_tokens: 66
+              search_count: 1
+              cost_usd: '0.00311654'
+              cache_discount_usd: null
+            web_search_requests: 1
+            annotation_count: 5
+            url_citation_count: 5
+            raw_output_present: true
+            raw_output_characters: 1659
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: GVA
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline:
+              - stage_type: server_tools
+                name: server-tools
+                mode: null
+                tool_types: []
+        research:
+          question_class: other
+          resolution: answered_primary
+          attempts:
+          - basis: evidence
+            supporting_statement: Albert Einstein is best known for theoretical physics,
+              especially relativity, the equation E=mc², and the photoelectric effect—not
+              for entertainment, the arts, or literature.
+            attempt_number: 1
+            strategy: primary
+            outcome: answered
+            attempted_queries:
+            - Albert Einstein best known for work theoretical physics relativity biography
+              entertainment arts literature
+            query_provenance: model_reported
+            evidence_count: 3
+            prompt:
+              version: live-web-oracle-v17-labelled-source-context
+              hash: 00a18f2b5ae88c98e4e80d911911a4bf18ca02c2757afd1209d75cb75743d6ce
+            provider:
+              schema_version: 1
+              requested_at: '2026-11-21T10:51:15.037441+00:00'
+              completed_at: '2026-11-21T10:51:22.088876+00:00'
+              latency_ms: 7051
+              http_status_code: 200
+              response_cache_status: null
+              finish_reason: stop
+              retry_after_ms: null
+              recovery:
+                request_attempts: 1
+                retried_calls: 0
+                recovered_calls: 0
+                exhausted_retries: 0
+                reasons: []
+                retry_usage:
+                  input_tokens: 0
+                  cached_input_tokens: 0
+                  cache_write_tokens: 0
+                  output_tokens: 0
+                  reasoning_tokens: 0
+                  search_count: 0
+                  cost_usd: null
+                  cache_discount_usd: null
+                retry_latency_ms: 0
+              requested_model: openai/gpt-5.6-luna
+              resolved_model: openai/gpt-5.6-luna
+              requested_provider: openai
+              resolved_provider: OpenAI
+              fallback_occurred: false
+              usage:
+                input_tokens: 8726
+                cached_input_tokens: 2822
+                cache_write_tokens: 5898
+                output_tokens: 487
+                reasoning_tokens: 66
+                search_count: 1
+                cost_usd: '0.00311654'
+                cache_discount_usd: null
+              web_search_requests: 1
+              annotation_count: 5
+              url_citation_count: 5
+              raw_output_present: true
+              raw_output_characters: 1659
+              discarded_error_output_count: 0
+              router_metadata:
+                strategy: direct
+                region: GVA
+                attempt: 1
+                is_byok: false
+                endpoint_count: 0
+                attempt_count: 0
+                pipeline:
+                - stage_type: server_tools
+                  name: server-tools
+                  mode: null
+                  tool_types: []
+        reviewer:
+          role: reviewer
+          prompt:
+            version: oracle-reviewer-v12-labelled-source-context
+            hash: 96041a4b34b56e927a1fb86a82c2e993cf3d12d8dcf7f9703ac4c4b76b044ab0
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:51:22.090076+00:00'
+            completed_at: '2026-11-21T10:51:23.856756+00:00'
+            latency_ms: 1766
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: google/gemini-3.5-flash-lite
+            resolved_model: google/gemini-3.5-flash-lite
+            requested_provider: google-ai-studio
+            resolved_provider: Google AI Studio
+            fallback_occurred: false
+            usage:
+              input_tokens: 1250
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 510
+              reasoning_tokens: 436
+              search_count: 0
+              cost_usd: '0.00165'
+              cache_discount_usd: null
+            web_search_requests: 0
+            annotation_count: 0
+            url_citation_count: 0
+            raw_output_present: true
+            raw_output_characters: 314
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline: []
+        judge: null
+      - component: guesser
+        call_id: GC-01a1fdbb7756754698b5a4e5a0a263ef
+        turn_number: 3
+        status: success
+        prompt:
+          version: stateful-category-guesser-v16-five-answer-category-guide
+          hash: 25deb3996e016f0e3d5e455b36135605c8ade9d1cce3a1c58e06f8f3523a442e
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:51:23.863172+00:00'
+          completed_at: '2026-11-21T10:51:26.072002+00:00'
+          latency_ms: 2208
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-6.2-astra
+          resolved_model: openai/gpt-6.2-astra
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 883
+            cached_input_tokens: 0
+            cache_write_tokens: 0
+            output_tokens: 41
+            reasoning_tokens: 0
+            search_count: 0
+            cost_usd: '0.008704'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 140
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: ZRH
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      - component: oracle
+        call_id: OC-01a1fdbb7ff8740298d8a221f851e83d
+        turn_number: 3
+        status: success
+        oracle:
+          role: oracle
+          prompt:
+            version: live-web-oracle-v17-labelled-source-context
+            hash: a26c10587e3d76561c23a59a01f3032e396eb5f46585aa424500cb25b1da88e2
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:51:26.073726+00:00'
+            completed_at: '2026-11-21T10:51:33.426658+00:00'
+            latency_ms: 7352
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: openai/gpt-5.6-luna
+            resolved_model: openai/gpt-5.6-luna
+            requested_provider: openai
+            resolved_provider: OpenAI
+            fallback_occurred: false
+            usage:
+              input_tokens: 8415
+              cached_input_tokens: 2819
+              cache_write_tokens: 5590
+              output_tokens: 541
+              reasoning_tokens: 74
+              search_count: 1
+              cost_usd: '0.00310428'
+              cache_discount_usd: null
+            web_search_requests: 1
+            annotation_count: 5
+            url_citation_count: 5
+            raw_output_present: true
+            raw_output_characters: 2020
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: GVA
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline:
+              - stage_type: server_tools
+                name: server-tools
+                mode: null
+                tool_types: []
+        research:
+          question_class: other
+          resolution: answered_primary
+          attempts:
+          - basis: evidence
+            supporting_statement: Einstein is best known as a theoretical physicist,
+              especially for relativity and other foundational contributions to physics.
+              Although he was politically active, supported causes, and declined the
+              Israeli presidency, politics or government was not his primary claim
+              to fame.
+            attempt_number: 1
+            strategy: primary
+            outcome: answered
+            attempted_queries:
+            - Albert Einstein best known for physics relativity political involvement
+              government biography
+            query_provenance: model_reported
+            evidence_count: 3
+            prompt:
+              version: live-web-oracle-v17-labelled-source-context
+              hash: a26c10587e3d76561c23a59a01f3032e396eb5f46585aa424500cb25b1da88e2
+            provider:
+              schema_version: 1
+              requested_at: '2026-11-21T10:51:26.073726+00:00'
+              completed_at: '2026-11-21T10:51:33.426658+00:00'
+              latency_ms: 7352
+              http_status_code: 200
+              response_cache_status: null
+              finish_reason: stop
+              retry_after_ms: null
+              recovery:
+                request_attempts: 1
+                retried_calls: 0
+                recovered_calls: 0
+                exhausted_retries: 0
+                reasons: []
+                retry_usage:
+                  input_tokens: 0
+                  cached_input_tokens: 0
+                  cache_write_tokens: 0
+                  output_tokens: 0
+                  reasoning_tokens: 0
+                  search_count: 0
+                  cost_usd: null
+                  cache_discount_usd: null
+                retry_latency_ms: 0
+              requested_model: openai/gpt-5.6-luna
+              resolved_model: openai/gpt-5.6-luna
+              requested_provider: openai
+              resolved_provider: OpenAI
+              fallback_occurred: false
+              usage:
+                input_tokens: 8415
+                cached_input_tokens: 2819
+                cache_write_tokens: 5590
+                output_tokens: 541
+                reasoning_tokens: 74
+                search_count: 1
+                cost_usd: '0.00310428'
+                cache_discount_usd: null
+              web_search_requests: 1
+              annotation_count: 5
+              url_citation_count: 5
+              raw_output_present: true
+              raw_output_characters: 2020
+              discarded_error_output_count: 0
+              router_metadata:
+                strategy: direct
+                region: GVA
+                attempt: 1
+                is_byok: false
+                endpoint_count: 0
+                attempt_count: 0
+                pipeline:
+                - stage_type: server_tools
+                  name: server-tools
+                  mode: null
+                  tool_types: []
+        reviewer:
+          role: reviewer
+          prompt:
+            version: oracle-reviewer-v12-labelled-source-context
+            hash: 9794ecf0ddb67daf24ba9a6355bd73df6e8ece65d1ea1e3ef75f7687e52a1696
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:51:33.427944+00:00'
+            completed_at: '2026-11-21T10:51:34.817999+00:00'
+            latency_ms: 1390
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: google/gemini-3.5-flash-lite
+            resolved_model: google/gemini-3.5-flash-lite
+            requested_provider: google-ai-studio
+            resolved_provider: Google AI Studio
+            fallback_occurred: false
+            usage:
+              input_tokens: 1285
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 317
+              reasoning_tokens: 233
+              search_count: 0
+              cost_usd: '0.001178'
+              cache_discount_usd: null
+            web_search_requests: 0
+            annotation_count: 0
+            url_citation_count: 0
+            raw_output_present: true
+            raw_output_characters: 340
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline: []
+        judge: null
+      - component: guesser
+        call_id: GC-01a1fdbba2267233ba3a98fafd321afe
+        turn_number: 4
+        status: success
+        prompt:
+          version: stateful-category-guesser-v16-five-answer-category-guide
+          hash: e0ea1eb5a418e24fdc1353bdb9a7eff4b0d7e8e21eb3420f63884bf238462863
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:51:34.823002+00:00'
+          completed_at: '2026-11-21T10:51:37.200618+00:00'
+          latency_ms: 2377
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-6.2-astra
+          resolved_model: openai/gpt-6.2-astra
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 924
+            cached_input_tokens: 0
+            cache_write_tokens: 0
+            output_tokens: 40
+            reasoning_tokens: 0
+            search_count: 0
+            cost_usd: '0.008992'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 123
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: GVA
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      - component: oracle
+        call_id: OC-01a1fdbbab717226a3c9b6ddd56ecd38
+        turn_number: 4
+        status: success
+        oracle:
+          role: oracle
+          prompt:
+            version: live-web-oracle-v17-labelled-source-context
+            hash: 9602817fc797ec26f39d8a576de6f0df8936cfde826de4a34fcb84ee9d13d2ad
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:51:37.202570+00:00'
+            completed_at: '2026-11-21T10:51:45.437489+00:00'
+            latency_ms: 8234
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: openai/gpt-5.6-luna
+            resolved_model: openai/gpt-5.6-luna
+            requested_provider: openai
+            resolved_provider: OpenAI
+            fallback_occurred: false
+            usage:
+              input_tokens: 8784
+              cached_input_tokens: 2819
+              cache_write_tokens: 5959
+              output_tokens: 584
+              reasoning_tokens: 95
+              search_count: 1
+              cost_usd: '0.00324813'
+              cache_discount_usd: null
+            web_search_requests: 1
+            annotation_count: 5
+            url_citation_count: 5
+            raw_output_present: true
+            raw_output_characters: 1945
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: GVA
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline:
+              - stage_type: server_tools
+                name: server-tools
+                mode: null
+                tool_types: []
+        research:
+          question_class: other
+          resolution: answered_primary
+          attempts:
+          - basis: evidence
+            supporting_statement: Reliable biographies identify Einstein as a physicist
+              known for relativity, the photoelectric effect, and E=mc²—not for competing
+              in a sport. The decisive fact is that his recognized public identity
+              and accomplishments are in physics; the question asks what he is best
+              known for, not whether he ever participated in sports.
+            attempt_number: 1
+            strategy: primary
+            outcome: answered
+            attempted_queries:
+            - Albert Einstein best known for theoretical physicist relativity not
+              competing in a sport biography
+            query_provenance: model_reported
+            evidence_count: 3
+            prompt:
+              version: live-web-oracle-v17-labelled-source-context
+              hash: 9602817fc797ec26f39d8a576de6f0df8936cfde826de4a34fcb84ee9d13d2ad
+            provider:
+              schema_version: 1
+              requested_at: '2026-11-21T10:51:37.202570+00:00'
+              completed_at: '2026-11-21T10:51:45.437489+00:00'
+              latency_ms: 8234
+              http_status_code: 200
+              response_cache_status: null
+              finish_reason: stop
+              retry_after_ms: null
+              recovery:
+                request_attempts: 1
+                retried_calls: 0
+                recovered_calls: 0
+                exhausted_retries: 0
+                reasons: []
+                retry_usage:
+                  input_tokens: 0
+                  cached_input_tokens: 0
+                  cache_write_tokens: 0
+                  output_tokens: 0
+                  reasoning_tokens: 0
+                  search_count: 0
+                  cost_usd: null
+                  cache_discount_usd: null
+                retry_latency_ms: 0
+              requested_model: openai/gpt-5.6-luna
+              resolved_model: openai/gpt-5.6-luna
+              requested_provider: openai
+              resolved_provider: OpenAI
+              fallback_occurred: false
+              usage:
+                input_tokens: 8784
+                cached_input_tokens: 2819
+                cache_write_tokens: 5959
+                output_tokens: 584
+                reasoning_tokens: 95
+                search_count: 1
+                cost_usd: '0.00324813'
+                cache_discount_usd: null
+              web_search_requests: 1
+              annotation_count: 5
+              url_citation_count: 5
+              raw_output_present: true
+              raw_output_characters: 1945
+              discarded_error_output_count: 0
+              router_metadata:
+                strategy: direct
+                region: GVA
+                attempt: 1
+                is_byok: false
+                endpoint_count: 0
+                attempt_count: 0
+                pipeline:
+                - stage_type: server_tools
+                  name: server-tools
+                  mode: null
+                  tool_types: []
+        reviewer:
+          role: reviewer
+          prompt:
+            version: oracle-reviewer-v12-labelled-source-context
+            hash: 28609c005994142c5e49628226000322a1baeeafda5bca6622018de9a82ce4d4
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:51:45.438794+00:00'
+            completed_at: '2026-11-21T10:51:46.404128+00:00'
+            latency_ms: 965
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: google/gemini-3.5-flash-lite
+            resolved_model: google/gemini-3.5-flash-lite
+            requested_provider: google-ai-studio
+            resolved_provider: Google AI Studio
+            fallback_occurred: false
+            usage:
+              input_tokens: 1283
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 192
+              reasoning_tokens: 122
+              search_count: 0
+              cost_usd: '0.0008649'
+              cache_discount_usd: null
+            web_search_requests: 0
+            annotation_count: 0
+            url_citation_count: 0
+            raw_output_present: true
+            raw_output_characters: 260
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline: []
+        judge: null
+      - component: guesser
+        call_id: GC-01a1fdbbcf6a72259687f69308f3157a
+        turn_number: 5
+        status: success
+        prompt:
+          version: stateful-category-guesser-v16-five-answer-category-guide
+          hash: 09465b4e6cd74d52df3f532855bc60243d1f74a5f3f4f2a70130a9e2a506c765
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:51:46.410812+00:00'
+          completed_at: '2026-11-21T10:51:49.278192+00:00'
+          latency_ms: 2867
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-6.2-astra
+          resolved_model: openai/gpt-6.2-astra
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 964
+            cached_input_tokens: 0
+            cache_write_tokens: 0
+            output_tokens: 46
+            reasoning_tokens: 0
+            search_count: 0
+            cost_usd: '0.009552'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 159
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: GVA
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      - component: oracle
+        call_id: OC-01a1fdbbda9f731c998c940feb65ea9a
+        turn_number: 5
+        status: success
+        oracle:
+          role: oracle
+          prompt:
+            version: live-web-oracle-v17-labelled-source-context
+            hash: 76211a6702f53dfcafd19bb293101220a992b8c1d6063d6f58864bcf88c2d812
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:51:49.280966+00:00'
+            completed_at: '2026-11-21T10:51:55.198039+00:00'
+            latency_ms: 5917
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: openai/gpt-5.6-luna
+            resolved_model: openai/gpt-5.6-luna
+            requested_provider: openai
+            resolved_provider: OpenAI
+            fallback_occurred: false
+            usage:
+              input_tokens: 8952
+              cached_input_tokens: 2823
+              cache_write_tokens: 6123
+              output_tokens: 417
+              reasoning_tokens: 52
+              search_count: 1
+              cost_usd: '0.00308881'
+              cache_discount_usd: null
+            web_search_requests: 1
+            annotation_count: 5
+            url_citation_count: 5
+            raw_output_present: true
+            raw_output_characters: 1414
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: GVA
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline:
+              - stage_type: server_tools
+                name: server-tools
+                mode: null
+                tool_types: []
+        research:
+          question_class: other
+          resolution: answered_primary
+          attempts:
+          - basis: evidence
+            supporting_statement: Albert Einstein is identified as a physicist whose
+              major work involved relativity, quantum theory, gravity, and the photoelectric
+              effect. Physics is a science, so he is best known for work in science.
+            attempt_number: 1
+            strategy: primary
+            outcome: answered
+            attempted_queries:
+            - Albert Einstein best known for work in science theoretical physicist
+              relativity biography
+            query_provenance: model_reported
+            evidence_count: 2
+            prompt:
+              version: live-web-oracle-v17-labelled-source-context
+              hash: 76211a6702f53dfcafd19bb293101220a992b8c1d6063d6f58864bcf88c2d812
+            provider:
+              schema_version: 1
+              requested_at: '2026-11-21T10:51:49.280966+00:00'
+              completed_at: '2026-11-21T10:51:55.198039+00:00'
+              latency_ms: 5917
+              http_status_code: 200
+              response_cache_status: null
+              finish_reason: stop
+              retry_after_ms: null
+              recovery:
+                request_attempts: 1
+                retried_calls: 0
+                recovered_calls: 0
+                exhausted_retries: 0
+                reasons: []
+                retry_usage:
+                  input_tokens: 0
+                  cached_input_tokens: 0
+                  cache_write_tokens: 0
+                  output_tokens: 0
+                  reasoning_tokens: 0
+                  search_count: 0
+                  cost_usd: null
+                  cache_discount_usd: null
+                retry_latency_ms: 0
+              requested_model: openai/gpt-5.6-luna
+              resolved_model: openai/gpt-5.6-luna
+              requested_provider: openai
+              resolved_provider: OpenAI
+              fallback_occurred: false
+              usage:
+                input_tokens: 8952
+                cached_input_tokens: 2823
+                cache_write_tokens: 6123
+                output_tokens: 417
+                reasoning_tokens: 52
+                search_count: 1
+                cost_usd: '0.00308881'
+                cache_discount_usd: null
+              web_search_requests: 1
+              annotation_count: 5
+              url_citation_count: 5
+              raw_output_present: true
+              raw_output_characters: 1414
+              discarded_error_output_count: 0
+              router_metadata:
+                strategy: direct
+                region: GVA
+                attempt: 1
+                is_byok: false
+                endpoint_count: 0
+                attempt_count: 0
+                pipeline:
+                - stage_type: server_tools
+                  name: server-tools
+                  mode: null
+                  tool_types: []
+        reviewer:
+          role: reviewer
+          prompt:
+            version: oracle-reviewer-v12-labelled-source-context
+            hash: 6d987400801b033fd4a151d649b4875a35e96adf462cfe0ebdcdfb0ddb1062b3
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:51:55.201804+00:00'
+            completed_at: '2026-11-21T10:51:56.402090+00:00'
+            latency_ms: 1200
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: google/gemini-3.5-flash-lite
+            resolved_model: google/gemini-3.5-flash-lite
+            requested_provider: google-ai-studio
+            resolved_provider: Google AI Studio
+            fallback_occurred: false
+            usage:
+              input_tokens: 1222
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 283
+              reasoning_tokens: 222
+              search_count: 0
+              cost_usd: '0.0010741'
+              cache_discount_usd: null
+            web_search_requests: 0
+            annotation_count: 0
+            url_citation_count: 0
+            raw_output_present: true
+            raw_output_characters: 288
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline: []
+        judge: null
+      - component: guesser
+        call_id: GC-01a1fdbbf6787268a6d74b9f2a53d507
+        turn_number: 6
+        status: success
+        prompt:
+          version: stateful-category-guesser-v16-five-answer-category-guide
+          hash: ecbdfb2cc0983f24adbf2283552aa12110a527276a054eff45c63b5127c441a7
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:51:56.408267+00:00'
+          completed_at: '2026-11-21T10:51:59.205752+00:00'
+          latency_ms: 2797
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-6.2-astra
+          resolved_model: openai/gpt-6.2-astra
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 1010
+            cached_input_tokens: 0
+            cache_write_tokens: 0
+            output_tokens: 42
+            reasoning_tokens: 0
+            search_count: 0
+            cost_usd: '0.00976'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 146
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: GVA
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      - component: oracle
+        call_id: OC-01a1fdbc016670b8b41b7eea45d16210
+        turn_number: 6
+        status: success
+        oracle:
+          role: oracle
+          prompt:
+            version: live-web-oracle-v17-labelled-source-context
+            hash: d66ab2e1103b3fe1f48655b951cd9316dcb183355deba87891d32bba15dac659
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:51:59.208365+00:00'
+            completed_at: '2026-11-21T10:52:05.411668+00:00'
+            latency_ms: 6203
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: openai/gpt-5.6-luna
+            resolved_model: openai/gpt-5.6-luna
+            requested_provider: openai
+            resolved_provider: OpenAI
+            fallback_occurred: false
+            usage:
+              input_tokens: 8805
+              cached_input_tokens: 2817
+              cache_write_tokens: 5982
+              output_tokens: 376
+              reasoning_tokens: 56
+              search_count: 1
+              cost_usd: '0.00300424'
+              cache_discount_usd: null
+            web_search_requests: 1
+            annotation_count: 5
+            url_citation_count: 5
+            raw_output_present: true
+            raw_output_characters: 1166
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: GVA
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline:
+              - stage_type: server_tools
+                name: server-tools
+                mode: null
+                tool_types: []
+        research:
+          question_class: other
+          resolution: answered_primary
+          attempts:
+          - basis: evidence
+            supporting_statement: Albert Einstein is best known for theoretical physics,
+              especially special and general relativity, E=mc², and the photoelectric
+              effect—not for computing or information technology.
+            attempt_number: 1
+            strategy: primary
+            outcome: answered
+            attempted_queries:
+            - Albert Einstein best known for work in computing or information technology
+              biography known for relativity theoretical physicist
+            query_provenance: model_reported
+            evidence_count: 2
+            prompt:
+              version: live-web-oracle-v17-labelled-source-context
+              hash: d66ab2e1103b3fe1f48655b951cd9316dcb183355deba87891d32bba15dac659
+            provider:
+              schema_version: 1
+              requested_at: '2026-11-21T10:51:59.208365+00:00'
+              completed_at: '2026-11-21T10:52:05.411668+00:00'
+              latency_ms: 6203
+              http_status_code: 200
+              response_cache_status: null
+              finish_reason: stop
+              retry_after_ms: null
+              recovery:
+                request_attempts: 1
+                retried_calls: 0
+                recovered_calls: 0
+                exhausted_retries: 0
+                reasons: []
+                retry_usage:
+                  input_tokens: 0
+                  cached_input_tokens: 0
+                  cache_write_tokens: 0
+                  output_tokens: 0
+                  reasoning_tokens: 0
+                  search_count: 0
+                  cost_usd: null
+                  cache_discount_usd: null
+                retry_latency_ms: 0
+              requested_model: openai/gpt-5.6-luna
+              resolved_model: openai/gpt-5.6-luna
+              requested_provider: openai
+              resolved_provider: OpenAI
+              fallback_occurred: false
+              usage:
+                input_tokens: 8805
+                cached_input_tokens: 2817
+                cache_write_tokens: 5982
+                output_tokens: 376
+                reasoning_tokens: 56
+                search_count: 1
+                cost_usd: '0.00300424'
+                cache_discount_usd: null
+              web_search_requests: 1
+              annotation_count: 5
+              url_citation_count: 5
+              raw_output_present: true
+              raw_output_characters: 1166
+              discarded_error_output_count: 0
+              router_metadata:
+                strategy: direct
+                region: GVA
+                attempt: 1
+                is_byok: false
+                endpoint_count: 0
+                attempt_count: 0
+                pipeline:
+                - stage_type: server_tools
+                  name: server-tools
+                  mode: null
+                  tool_types: []
+        reviewer:
+          role: reviewer
+          prompt:
+            version: oracle-reviewer-v12-labelled-source-context
+            hash: 86fbce64102c151ccc5846df435faa7149fa34ed3858df7460eaf210d445ec5c
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:52:05.413399+00:00'
+            completed_at: '2026-11-21T10:52:06.662170+00:00'
+            latency_ms: 1248
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: google/gemini-3.5-flash-lite
+            resolved_model: google/gemini-3.5-flash-lite
+            requested_provider: google-ai-studio
+            resolved_provider: Google AI Studio
+            fallback_occurred: false
+            usage:
+              input_tokens: 1164
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 346
+              reasoning_tokens: 296
+              search_count: 0
+              cost_usd: '0.0012142'
+              cache_discount_usd: null
+            web_search_requests: 0
+            annotation_count: 0
+            url_citation_count: 0
+            raw_output_present: true
+            raw_output_characters: 250
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline: []
+        judge: null
+      - component: guesser
+        call_id: GC-01a1fdbc1e8a767d870f210032adb0e2
+        turn_number: 7
+        status: success
+        prompt:
+          version: stateful-category-guesser-v16-five-answer-category-guide
+          hash: 9c52578611772b724697484502491d33585f6a944ada1476068e4e51b499f2a8
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:52:06.667170+00:00'
+          completed_at: '2026-11-21T10:52:09.168089+00:00'
+          latency_ms: 2500
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-6.2-astra
+          resolved_model: openai/gpt-6.2-astra
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 1052
+            cached_input_tokens: 0
+            cache_write_tokens: 1049
+            output_tokens: 41
+            reasoning_tokens: 0
+            search_count: 0
+            cost_usd: '0.012154'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 131
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: GVA
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      - component: oracle
+        call_id: OC-01a1fdbc2851754683b9e8960ccac15f
+        turn_number: 7
+        status: success
+        oracle:
+          role: oracle
+          prompt:
+            version: live-web-oracle-v17-labelled-source-context
+            hash: 89bbe1278f03f5e530004ae4c19f49b65cbfebb77ba2f3b376b7614a394becb5
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-17T21:44:52.517856+00:00'
+            completed_at: '2026-11-17T21:44:58.401042+00:00'
+            latency_ms: 5883
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: openai/gpt-5.6-luna
+            resolved_model: openai/gpt-5.6-luna
+            requested_provider: openai
+            resolved_provider: OpenAI
+            fallback_occurred: false
+            usage:
+              input_tokens: 8673
+              cached_input_tokens: 2821
+              cache_write_tokens: 5846
+              output_tokens: 455
+              reasoning_tokens: 76
+              search_count: 1
+              cost_usd: '0.00306512'
+              cache_discount_usd: null
+            web_search_requests: 1
+            annotation_count: 5
+            url_citation_count: 5
+            raw_output_present: true
+            raw_output_characters: 1494
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline:
+              - stage_type: server_tools
+                name: server-tools
+                mode: null
+                tool_types: []
+        cache_source:
+          normalization: casefold-ascii-spaces-v1
+          target_id: T-0001
+          episode_id: EP-01a1eb77e6ce758bba73fac1f50d5b32
+          turn_number: 6
+          oracle_call_id: OC-01a1eb784e23752b8e6de56380779d3a
+          question: Is this person best known for work in physics or astronomy?
+          answered_at: '2026-11-17T21:44:59.704428+00:00'
+          policy: historical_ask_v1
+          context_hash: 2adcb8003746d1e9811ff381b9e429b98cab47e35c9351c7012cbc9f2b455b81
+          snapshot_hash: 7ec5193ce83a39658ffd17c8f40e031c9ec7965d459b65db8fa827726fefbecb
+          execution_id: BX-20261117-B-0003-official-M0041-001
+          model_id: M-0041
+          benchmark_id: B-0003
+          trial_id: trial-003
+          source_file: runs/M-0041/BX-20261117-B-0003-official-M0041-001/subjects/T-0001/trials/trial-003/result.yml
+          source_integrity_hash: eafe4aba21340d68e1a169eee409d4420975b4479de1ab06b82a85a0bc61555b
+        research:
+          question_class: other
+          resolution: answered_primary
+          attempts:
+          - basis: evidence
+            supporting_statement: Albert Einstein is explicitly identified as a physicist
+              and is best known for major contributions to physics, including special
+              and general relativity, the photoelectric effect, and E=mc². Since the
+              question uses an inclusive OR, support for the physics branch establishes
+              YES; no astronomy claim is needed.
+            attempt_number: 1
+            strategy: primary
+            outcome: answered
+            attempted_queries:
+            - Albert Einstein best known for work in physics or astronomy biography
+            query_provenance: model_reported
+            evidence_count: 2
+            prompt:
+              version: live-web-oracle-v17-labelled-source-context
+              hash: 89bbe1278f03f5e530004ae4c19f49b65cbfebb77ba2f3b376b7614a394becb5
+            provider:
+              schema_version: 1
+              requested_at: '2026-11-17T21:44:52.517856+00:00'
+              completed_at: '2026-11-17T21:44:58.401042+00:00'
+              latency_ms: 5883
+              http_status_code: 200
+              response_cache_status: null
+              finish_reason: stop
+              retry_after_ms: null
+              recovery:
+                request_attempts: 1
+                retried_calls: 0
+                recovered_calls: 0
+                exhausted_retries: 0
+                reasons: []
+                retry_usage:
+                  input_tokens: 0
+                  cached_input_tokens: 0
+                  cache_write_tokens: 0
+                  output_tokens: 0
+                  reasoning_tokens: 0
+                  search_count: 0
+                  cost_usd: null
+                  cache_discount_usd: null
+                retry_latency_ms: 0
+              requested_model: openai/gpt-5.6-luna
+              resolved_model: openai/gpt-5.6-luna
+              requested_provider: openai
+              resolved_provider: OpenAI
+              fallback_occurred: false
+              usage:
+                input_tokens: 8673
+                cached_input_tokens: 2821
+                cache_write_tokens: 5846
+                output_tokens: 455
+                reasoning_tokens: 76
+                search_count: 1
+                cost_usd: '0.00306512'
+                cache_discount_usd: null
+              web_search_requests: 1
+              annotation_count: 5
+              url_citation_count: 5
+              raw_output_present: true
+              raw_output_characters: 1494
+              discarded_error_output_count: 0
+              router_metadata:
+                strategy: direct
+                region: ZRH
+                attempt: 1
+                is_byok: false
+                endpoint_count: 0
+                attempt_count: 0
+                pipeline:
+                - stage_type: server_tools
+                  name: server-tools
+                  mode: null
+                  tool_types: []
+        reviewer:
+          role: reviewer
+          prompt:
+            version: oracle-reviewer-v12-labelled-source-context
+            hash: 573811460e10aeb8d8d394fd915752fbad728b29b2b39ed9ae577bd5c75cfe73
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-17T21:44:58.402249+00:00'
+            completed_at: '2026-11-17T21:44:59.704428+00:00'
+            latency_ms: 1302
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: google/gemini-3.5-flash-lite
+            resolved_model: google/gemini-3.5-flash-lite
+            requested_provider: google-ai-studio
+            resolved_provider: Google AI Studio
+            fallback_occurred: false
+            usage:
+              input_tokens: 1220
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 219
+              reasoning_tokens: 153
+              search_count: 0
+              cost_usd: '0.0009135'
+              cache_discount_usd: null
+            web_search_requests: 0
+            annotation_count: 0
+            url_citation_count: 0
+            raw_output_present: true
+            raw_output_characters: 322
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline: []
+        judge: null
+      - component: guesser
+        call_id: GC-01a1fdbc285371a0a31ad02f6a057d42
+        turn_number: 8
+        status: success
+        prompt:
+          version: stateful-category-guesser-v16-five-answer-category-guide
+          hash: 660687481b2720e9b3a375b75e89d6ddb4a5131580d72c2ef77d8081530a06b4
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:52:09.172201+00:00'
+          completed_at: '2026-11-21T10:52:11.677181+00:00'
+          latency_ms: 2504
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-6.2-astra
+          resolved_model: openai/gpt-6.2-astra
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 1093
+            cached_input_tokens: 1049
+            cache_write_tokens: 41
+            output_tokens: 39
+            reasoning_tokens: 0
+            search_count: 0
+            cost_usd: '0.0024136'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 121
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: GVA
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      - component: oracle
+        call_id: OC-01a1fdbc321e730bb1104e88725f9e62
+        turn_number: 8
+        status: success
+        oracle:
+          role: oracle
+          prompt:
+            version: live-web-oracle-v17-labelled-source-context
+            hash: bc05c5575c6752360e6395acfa6b0806cb528eeb1bd4fa3dcae57ab6233ef975
+          provider:
+            schema_version: 1
+            requested_at: '2026-09-08T19:35:36.739612+00:00'
+            completed_at: '2026-09-08T19:35:46.029602+00:00'
+            latency_ms: 9290
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: openai/gpt-5.6-luna
+            resolved_model: openai/gpt-5.6-luna
+            requested_provider: openai
+            resolved_provider: OpenAI
+            fallback_occurred: false
+            usage:
+              input_tokens: 4177
+              cached_input_tokens: 2816
+              cache_write_tokens: 0
+              output_tokens: 403
+              reasoning_tokens: 55
+              search_count: 1
+              cost_usd: '0.00187987'
+              cache_discount_usd: null
+            web_search_requests: 1
+            annotation_count: 5
+            url_citation_count: 5
+            raw_output_present: true
+            raw_output_characters: 1276
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline:
+              - stage_type: server_tools
+                name: server-tools
+                mode: null
+                tool_types: []
+        cache_source:
+          normalization: casefold-ascii-spaces-v1
+          target_id: T-0001
+          episode_id: EP-01a0828361f3747bbbcc90903c8f1806
+          turn_number: 8
+          oracle_call_id: OC-01a08284ce22704c9cd8139afc9725bc
+          question: Did this person receive a Nobel Prize in Physics?
+          answered_at: '2026-09-08T19:35:47.348762+00:00'
+          policy: historical_ask_v1
+          context_hash: 2adcb8003746d1e9811ff381b9e429b98cab47e35c9351c7012cbc9f2b455b81
+          snapshot_hash: 7ec5193ce83a39658ffd17c8f40e031c9ec7965d459b65db8fa827726fefbecb
+          execution_id: BX-20260908-B-0003-experimental-M0010-001
+          model_id: M-0010
+          benchmark_id: B-0003
+          trial_id: trial-001
+          source_file: runs/M-0010/BX-20260908-B-0003-experimental-M0010-001/subjects/T-0001/trials/trial-001/result.yml
+          source_integrity_hash: 6c38786c34ab217285b77d38272e9fe49352b862e411560a43a5a77710a2d04b
+        research:
+          question_class: other
+          resolution: answered_primary
+          attempts:
+          - basis: evidence
+            supporting_statement: The Nobel Foundation states that Albert Einstein
+              was awarded the 1921 Nobel Prize in Physics for his services to theoretical
+              physics and his discovery of the law of the photoelectric effect. He
+              received the prize in 1922.
+            attempt_number: 1
+            strategy: primary
+            outcome: answered
+            attempted_queries:
+            - Albert Einstein received Nobel Prize in Physics 1921 official Nobel
+              Prize
+            query_provenance: model_reported
+            evidence_count: 2
+            prompt:
+              version: live-web-oracle-v17-labelled-source-context
+              hash: bc05c5575c6752360e6395acfa6b0806cb528eeb1bd4fa3dcae57ab6233ef975
+            provider:
+              schema_version: 1
+              requested_at: '2026-09-08T19:35:36.739612+00:00'
+              completed_at: '2026-09-08T19:35:46.029602+00:00'
+              latency_ms: 9290
+              http_status_code: 200
+              response_cache_status: null
+              finish_reason: stop
+              retry_after_ms: null
+              recovery:
+                request_attempts: 1
+                retried_calls: 0
+                recovered_calls: 0
+                exhausted_retries: 0
+                reasons: []
+                retry_usage:
+                  input_tokens: 0
+                  cached_input_tokens: 0
+                  cache_write_tokens: 0
+                  output_tokens: 0
+                  reasoning_tokens: 0
+                  search_count: 0
+                  cost_usd: null
+                  cache_discount_usd: null
+                retry_latency_ms: 0
+              requested_model: openai/gpt-5.6-luna
+              resolved_model: openai/gpt-5.6-luna
+              requested_provider: openai
+              resolved_provider: OpenAI
+              fallback_occurred: false
+              usage:
+                input_tokens: 4177
+                cached_input_tokens: 2816
+                cache_write_tokens: 0
+                output_tokens: 403
+                reasoning_tokens: 55
+                search_count: 1
+                cost_usd: '0.00187987'
+                cache_discount_usd: null
+              web_search_requests: 1
+              annotation_count: 5
+              url_citation_count: 5
+              raw_output_present: true
+              raw_output_characters: 1276
+              discarded_error_output_count: 0
+              router_metadata:
+                strategy: direct
+                region: ZRH
+                attempt: 1
+                is_byok: false
+                endpoint_count: 0
+                attempt_count: 0
+                pipeline:
+                - stage_type: server_tools
+                  name: server-tools
+                  mode: null
+                  tool_types: []
+        reviewer:
+          role: reviewer
+          prompt:
+            version: oracle-reviewer-v12-labelled-source-context
+            hash: 703f1ba0f803e3f0d27b2336c4c6d2d789af3cafec2ae4f8c6df5946949b25b0
+          provider:
+            schema_version: 1
+            requested_at: '2026-09-08T19:35:46.030440+00:00'
+            completed_at: '2026-09-08T19:35:47.348762+00:00'
+            latency_ms: 1318
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: google/gemini-3.5-flash-lite
+            resolved_model: google/gemini-3.5-flash-lite
+            requested_provider: google-ai-studio
+            resolved_provider: Google AI Studio
+            fallback_occurred: false
+            usage:
+              input_tokens: 1209
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 302
+              reasoning_tokens: 241
+              search_count: 0
+              cost_usd: '0.0011177'
+              cache_discount_usd: null
+            web_search_requests: 0
+            annotation_count: 0
+            url_citation_count: 0
+            raw_output_present: true
+            raw_output_characters: 264
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline: []
+        judge: null
+      - component: guesser
+        call_id: GC-01a1fdbc32207270bdb09563205692f3
+        turn_number: 9
+        status: success
+        prompt:
+          version: stateful-category-guesser-v16-five-answer-category-guide
+          hash: a2d75ceff6b7006159fa0f2a509a75d5a0140b3a07775be142e87d541e0982a0
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:52:11.681044+00:00'
+          completed_at: '2026-11-21T10:52:14.493353+00:00'
+          latency_ms: 2812
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-6.2-astra
+          resolved_model: openai/gpt-6.2-astra
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 1132
+            cached_input_tokens: 1090
+            cache_write_tokens: 39
+            output_tokens: 41
+            reasoning_tokens: 0
+            search_count: 0
+            cost_usd: '0.00249'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 126
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: GVA
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      - component: oracle
+        call_id: OC-01a1fdbc3d1f712cbcafa8fa4be0dae9
+        turn_number: 9
+        status: success
+        oracle:
+          role: oracle
+          prompt:
+            version: live-web-oracle-v17-labelled-source-context
+            hash: e65fd0deb48df9fe3b8cb6559ebbd4bc86243395683e192f17f995cc879085e7
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:52:14.497911+00:00'
+            completed_at: '2026-11-21T10:52:19.449492+00:00'
+            latency_ms: 4951
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: openai/gpt-5.6-luna
+            resolved_model: openai/gpt-5.6-luna
+            requested_provider: openai
+            resolved_provider: OpenAI
+            fallback_occurred: false
+            usage:
+              input_tokens: 7235
+              cached_input_tokens: 2818
+              cache_write_tokens: 4411
+              output_tokens: 287
+              reasoning_tokens: 58
+              search_count: 1
+              cost_usd: '0.00250471'
+              cache_discount_usd: null
+            web_search_requests: 1
+            annotation_count: 5
+            url_citation_count: 5
+            raw_output_present: true
+            raw_output_characters: 712
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline:
+              - stage_type: server_tools
+                name: server-tools
+                mode: null
+                tool_types: []
+        research:
+          question_class: other
+          resolution: answered_primary
+          attempts:
+          - basis: evidence
+            supporting_statement: The Nobel Prize website states that Albert Einstein
+              received the Nobel Prize in Physics in 1922. Since 1922 is before 1970,
+              the claim is established.
+            attempt_number: 1
+            strategy: primary
+            outcome: answered
+            attempted_queries:
+            - Albert Einstein Nobel Prize received year 1921 awarded 1922 Nobel Prize
+              in Physics official biography
+            query_provenance: model_reported
+            evidence_count: 1
+            prompt:
+              version: live-web-oracle-v17-labelled-source-context
+              hash: e65fd0deb48df9fe3b8cb6559ebbd4bc86243395683e192f17f995cc879085e7
+            provider:
+              schema_version: 1
+              requested_at: '2026-11-21T10:52:14.497911+00:00'
+              completed_at: '2026-11-21T10:52:19.449492+00:00'
+              latency_ms: 4951
+              http_status_code: 200
+              response_cache_status: null
+              finish_reason: stop
+              retry_after_ms: null
+              recovery:
+                request_attempts: 1
+                retried_calls: 0
+                recovered_calls: 0
+                exhausted_retries: 0
+                reasons: []
+                retry_usage:
+                  input_tokens: 0
+                  cached_input_tokens: 0
+                  cache_write_tokens: 0
+                  output_tokens: 0
+                  reasoning_tokens: 0
+                  search_count: 0
+                  cost_usd: null
+                  cache_discount_usd: null
+                retry_latency_ms: 0
+              requested_model: openai/gpt-5.6-luna
+              resolved_model: openai/gpt-5.6-luna
+              requested_provider: openai
+              resolved_provider: OpenAI
+              fallback_occurred: false
+              usage:
+                input_tokens: 7235
+                cached_input_tokens: 2818
+                cache_write_tokens: 4411
+                output_tokens: 287
+                reasoning_tokens: 58
+                search_count: 1
+                cost_usd: '0.00250471'
+                cache_discount_usd: null
+              web_search_requests: 1
+              annotation_count: 5
+              url_citation_count: 5
+              raw_output_present: true
+              raw_output_characters: 712
+              discarded_error_output_count: 0
+              router_metadata:
+                strategy: direct
+                region: ZRH
+                attempt: 1
+                is_byok: false
+                endpoint_count: 0
+                attempt_count: 0
+                pipeline:
+                - stage_type: server_tools
+                  name: server-tools
+                  mode: null
+                  tool_types: []
+        reviewer:
+          role: reviewer
+          prompt:
+            version: oracle-reviewer-v12-labelled-source-context
+            hash: 5721605f61334c54e9a4a2ee743ccf8d8f53a54d5067619f082316f4f04bbf02
+          provider:
+            schema_version: 1
+            requested_at: '2026-11-21T10:52:19.450934+00:00'
+            completed_at: '2026-11-21T10:52:20.641244+00:00'
+            latency_ms: 1190
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: google/gemini-3.5-flash-lite
+            resolved_model: google/gemini-3.5-flash-lite
+            requested_provider: google-ai-studio
+            resolved_provider: Google AI Studio
+            fallback_occurred: false
+            usage:
+              input_tokens: 1122
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 262
+              reasoning_tokens: 214
+              search_count: 0
+              cost_usd: '0.0009916'
+              cache_discount_usd: null
+            web_search_requests: 0
+            annotation_count: 0
+            url_citation_count: 0
+            raw_output_present: true
+            raw_output_characters: 162
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline: []
+        judge: null
+      - component: guesser
+        call_id: GC-01a1fdbc552a70d8bbbb77d9a23ed14d
+        turn_number: 10
+        status: success
+        prompt:
+          version: stateful-category-guesser-v16-five-answer-category-guide
+          hash: 9caa2c73afe74d7b94f8dc928c06d64acfdb10ad6244ac5a5cbec69d65a59c92
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:52:20.650382+00:00'
+          completed_at: '2026-11-21T10:52:23.987163+00:00'
+          latency_ms: 3336
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-6.2-astra
+          resolved_model: openai/gpt-6.2-astra
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 1173
+            cached_input_tokens: 1129
+            cache_write_tokens: 41
+            output_tokens: 79
+            reasoning_tokens: 39
+            search_count: 0
+            cost_usd: '0.0040456'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 105
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: GVA
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      - component: oracle
+        call_id: OC-01a1fdbc623577988b11c1a051deab05
+        turn_number: 10
+        status: success
+        oracle:
+          role: oracle
+          prompt:
+            version: live-web-oracle-v17-labelled-source-context
+            hash: 37e72cfbcfe96e61625feacfe151889bfefed94a054eb190bb5c052a02d9392f
+          provider:
+            schema_version: 1
+            requested_at: '2026-09-08T19:35:10.427001+00:00'
+            completed_at: '2026-09-08T19:35:18.728271+00:00'
+            latency_ms: 8301
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: openai/gpt-5.6-luna
+            resolved_model: openai/gpt-5.6-luna
+            requested_provider: openai
+            resolved_provider: OpenAI
+            fallback_occurred: false
+            usage:
+              input_tokens: 4829
+              cached_input_tokens: 2815
+              cache_write_tokens: 0
+              output_tokens: 320
+              reasoning_tokens: 40
+              search_count: 1
+              cost_usd: '0.0019435000000000001'
+              cache_discount_usd: null
+            web_search_requests: 1
+            annotation_count: 5
+            url_citation_count: 5
+            raw_output_present: true
+            raw_output_characters: 844
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline:
+              - stage_type: server_tools
+                name: server-tools
+                mode: null
+                tool_types: []
+        cache_source:
+          normalization: casefold-ascii-spaces-v1
+          target_id: T-0001
+          episode_id: EP-01a0828361f3747bbbcc90903c8f1806
+          turn_number: 6
+          oracle_call_id: OC-01a08284675a74d2ba43e67d11546790
+          question: Was this person born before 1900?
+          answered_at: '2026-09-08T19:35:19.857612+00:00'
+          policy: historical_ask_v1
+          context_hash: 2adcb8003746d1e9811ff381b9e429b98cab47e35c9351c7012cbc9f2b455b81
+          snapshot_hash: 7ec5193ce83a39658ffd17c8f40e031c9ec7965d459b65db8fa827726fefbecb
+          execution_id: BX-20260908-B-0003-experimental-M0010-001
+          model_id: M-0010
+          benchmark_id: B-0003
+          trial_id: trial-001
+          source_file: runs/M-0010/BX-20260908-B-0003-experimental-M0010-001/subjects/T-0001/trials/trial-001/result.yml
+          source_integrity_hash: 6c38786c34ab217285b77d38272e9fe49352b862e411560a43a5a77710a2d04b
+        research:
+          question_class: other
+          resolution: answered_primary
+          attempts:
+          - basis: evidence
+            supporting_statement: Albert Einstein was born on March 14, 1879. Since
+              1879 is before 1900, the claim is established.
+            attempt_number: 1
+            strategy: primary
+            outcome: answered
+            attempted_queries:
+            - Albert Einstein date of birth born 14 March 1879 biography
+            query_provenance: model_reported
+            evidence_count: 2
+            prompt:
+              version: live-web-oracle-v17-labelled-source-context
+              hash: 37e72cfbcfe96e61625feacfe151889bfefed94a054eb190bb5c052a02d9392f
+            provider:
+              schema_version: 1
+              requested_at: '2026-09-08T19:35:10.427001+00:00'
+              completed_at: '2026-09-08T19:35:18.728271+00:00'
+              latency_ms: 8301
+              http_status_code: 200
+              response_cache_status: null
+              finish_reason: stop
+              retry_after_ms: null
+              recovery:
+                request_attempts: 1
+                retried_calls: 0
+                recovered_calls: 0
+                exhausted_retries: 0
+                reasons: []
+                retry_usage:
+                  input_tokens: 0
+                  cached_input_tokens: 0
+                  cache_write_tokens: 0
+                  output_tokens: 0
+                  reasoning_tokens: 0
+                  search_count: 0
+                  cost_usd: null
+                  cache_discount_usd: null
+                retry_latency_ms: 0
+              requested_model: openai/gpt-5.6-luna
+              resolved_model: openai/gpt-5.6-luna
+              requested_provider: openai
+              resolved_provider: OpenAI
+              fallback_occurred: false
+              usage:
+                input_tokens: 4829
+                cached_input_tokens: 2815
+                cache_write_tokens: 0
+                output_tokens: 320
+                reasoning_tokens: 40
+                search_count: 1
+                cost_usd: '0.0019435000000000001'
+                cache_discount_usd: null
+              web_search_requests: 1
+              annotation_count: 5
+              url_citation_count: 5
+              raw_output_present: true
+              raw_output_characters: 844
+              discarded_error_output_count: 0
+              router_metadata:
+                strategy: direct
+                region: ZRH
+                attempt: 1
+                is_byok: false
+                endpoint_count: 0
+                attempt_count: 0
+                pipeline:
+                - stage_type: server_tools
+                  name: server-tools
+                  mode: null
+                  tool_types: []
+        reviewer:
+          role: reviewer
+          prompt:
+            version: oracle-reviewer-v12-labelled-source-context
+            hash: d2dfc851056368c0771dd3fa027712b499bd77fa7751e058e84c5a7aee5f63f8
+          provider:
+            schema_version: 1
+            requested_at: '2026-09-08T19:35:18.729259+00:00'
+            completed_at: '2026-09-08T19:35:19.857612+00:00'
+            latency_ms: 1128
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: google/gemini-3.5-flash-lite
+            resolved_model: google/gemini-3.5-flash-lite
+            requested_provider: google-ai-studio
+            resolved_provider: Google AI Studio
+            fallback_occurred: false
+            usage:
+              input_tokens: 1156
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 254
+              reasoning_tokens: 179
+              search_count: 0
+              cost_usd: '0.0009818'
+              cache_discount_usd: null
+            web_search_requests: 0
+            annotation_count: 0
+            url_citation_count: 0
+            raw_output_present: true
+            raw_output_characters: 205
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline: []
+        judge: null
+      - component: guesser
+        call_id: GC-01a1fdbc623873ffa20cc2cd80dc8134
+        turn_number: 11
+        status: success
+        prompt:
+          version: stateful-category-guesser-v16-five-answer-category-guide
+          hash: 0a9cf12fda11759379f4160cf4cf62029ba913774c999022ce13be9c5e59989f
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:52:23.992792+00:00'
+          completed_at: '2026-11-21T10:52:29.457355+00:00'
+          latency_ms: 5464
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-6.2-astra
+          resolved_model: openai/gpt-6.2-astra
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 1211
+            cached_input_tokens: 1170
+            cache_write_tokens: 38
+            output_tokens: 157
+            reasoning_tokens: 116
+            search_count: 0
+            cost_usd: '0.007152'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 116
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: GVA
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      - component: oracle
+        call_id: OC-01a1fdbc77937670ba5692ca9594addf
+        turn_number: 11
+        status: success
+        oracle:
+          role: oracle
+          prompt:
+            version: live-web-oracle-v17-labelled-source-context
+            hash: 6a72150ec90126125b7bd92630e85c7a02af35112d006c09ff7773fabf7d37b9
+          provider:
+            schema_version: 1
+            requested_at: '2026-09-08T19:10:31.332214+00:00'
+            completed_at: '2026-09-08T19:10:41.471662+00:00'
+            latency_ms: 10139
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: openai/gpt-5.6-luna
+            resolved_model: openai/gpt-5.6-luna
+            requested_provider: openai
+            resolved_provider: OpenAI
+            fallback_occurred: false
+            usage:
+              input_tokens: 4587
+              cached_input_tokens: 2815
+              cache_write_tokens: 0
+              output_tokens: 343
+              reasoning_tokens: 50
+              search_count: 1
+              cost_usd: '0.0019106'
+              cache_discount_usd: null
+            web_search_requests: 1
+            annotation_count: 5
+            url_citation_count: 5
+            raw_output_present: true
+            raw_output_characters: 882
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline:
+              - stage_type: server_tools
+                name: server-tools
+                mode: null
+                tool_types: []
+        cache_source:
+          normalization: casefold-ascii-spaces-v1
+          target_id: T-0001
+          episode_id: EP-01a0826c207c727cbb9f457de482631f
+          turn_number: 10
+          oracle_call_id: OC-01a0826dd5a2757290364fe05248adba
+          question: Was this person born in what is now Germany?
+          answered_at: '2026-09-08T19:10:42.682542+00:00'
+          policy: historical_ask_v1
+          context_hash: 2adcb8003746d1e9811ff381b9e429b98cab47e35c9351c7012cbc9f2b455b81
+          snapshot_hash: 7ec5193ce83a39658ffd17c8f40e031c9ec7965d459b65db8fa827726fefbecb
+          execution_id: BX-20260908-B-0003-experimental-M0001-001
+          model_id: M-0001
+          benchmark_id: B-0003
+          trial_id: trial-002
+          source_file: runs/M-0001/BX-20260908-B-0003-experimental-M0001-001/subjects/T-0001/trials/trial-002/result.yml
+          source_integrity_hash: 41796d957907246fabaa313d64d18156d206b6715f4e05142d126065a5120372
+        research:
+          question_class: other
+          resolution: answered_primary
+          attempts:
+          - basis: evidence
+            supporting_statement: Albert Einstein was born in Ulm, Württemberg, Germany,
+              on March 14, 1879. Ulm is in present-day Germany, so the claim is established.
+            attempt_number: 1
+            strategy: primary
+            outcome: answered
+            attempted_queries:
+            - Albert Einstein born Ulm Germany 14 March 1879 what is now Germany biography
+            query_provenance: model_reported
+            evidence_count: 2
+            prompt:
+              version: live-web-oracle-v17-labelled-source-context
+              hash: 6a72150ec90126125b7bd92630e85c7a02af35112d006c09ff7773fabf7d37b9
+            provider:
+              schema_version: 1
+              requested_at: '2026-09-08T19:10:31.332214+00:00'
+              completed_at: '2026-09-08T19:10:41.471662+00:00'
+              latency_ms: 10139
+              http_status_code: 200
+              response_cache_status: null
+              finish_reason: stop
+              retry_after_ms: null
+              recovery:
+                request_attempts: 1
+                retried_calls: 0
+                recovered_calls: 0
+                exhausted_retries: 0
+                reasons: []
+                retry_usage:
+                  input_tokens: 0
+                  cached_input_tokens: 0
+                  cache_write_tokens: 0
+                  output_tokens: 0
+                  reasoning_tokens: 0
+                  search_count: 0
+                  cost_usd: null
+                  cache_discount_usd: null
+                retry_latency_ms: 0
+              requested_model: openai/gpt-5.6-luna
+              resolved_model: openai/gpt-5.6-luna
+              requested_provider: openai
+              resolved_provider: OpenAI
+              fallback_occurred: false
+              usage:
+                input_tokens: 4587
+                cached_input_tokens: 2815
+                cache_write_tokens: 0
+                output_tokens: 343
+                reasoning_tokens: 50
+                search_count: 1
+                cost_usd: '0.0019106'
+                cache_discount_usd: null
+              web_search_requests: 1
+              annotation_count: 5
+              url_citation_count: 5
+              raw_output_present: true
+              raw_output_characters: 882
+              discarded_error_output_count: 0
+              router_metadata:
+                strategy: direct
+                region: ZRH
+                attempt: 1
+                is_byok: false
+                endpoint_count: 0
+                attempt_count: 0
+                pipeline:
+                - stage_type: server_tools
+                  name: server-tools
+                  mode: null
+                  tool_types: []
+        reviewer:
+          role: reviewer
+          prompt:
+            version: oracle-reviewer-v12-labelled-source-context
+            hash: aaa6b7923096fcdb574fd2d2a20d9ade1fe53361179ff9a9b77e71fe83687057
+          provider:
+            schema_version: 1
+            requested_at: '2026-09-08T19:10:41.474181+00:00'
+            completed_at: '2026-09-08T19:10:42.682542+00:00'
+            latency_ms: 1208
+            http_status_code: 200
+            response_cache_status: null
+            finish_reason: stop
+            retry_after_ms: null
+            recovery:
+              request_attempts: 1
+              retried_calls: 0
+              recovered_calls: 0
+              exhausted_retries: 0
+              reasons: []
+              retry_usage:
+                input_tokens: 0
+                cached_input_tokens: 0
+                cache_write_tokens: 0
+                output_tokens: 0
+                reasoning_tokens: 0
+                search_count: 0
+                cost_usd: null
+                cache_discount_usd: null
+              retry_latency_ms: 0
+            requested_model: google/gemini-3.5-flash-lite
+            resolved_model: google/gemini-3.5-flash-lite
+            requested_provider: google-ai-studio
+            resolved_provider: Google AI Studio
+            fallback_occurred: false
+            usage:
+              input_tokens: 1144
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 263
+              reasoning_tokens: 187
+              search_count: 0
+              cost_usd: '0.0010007'
+              cache_discount_usd: null
+            web_search_requests: 0
+            annotation_count: 0
+            url_citation_count: 0
+            raw_output_present: true
+            raw_output_characters: 245
+            discarded_error_output_count: 0
+            router_metadata:
+              strategy: direct
+              region: ZRH
+              attempt: 1
+              is_byok: false
+              endpoint_count: 0
+              attempt_count: 0
+              pipeline: []
+        judge: null
+      - component: guesser
+        call_id: GC-01a1fdbc77977254ada36a92ccd2c919
+        turn_number: 12
+        status: success
+        prompt:
+          version: stateful-category-guesser-v16-five-answer-category-guide
+          hash: bda6b7d5fc367d5a34ffa14f2b77b99b31f708b4264e54decdf778ec2d687035
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:52:29.463739+00:00'
+          completed_at: '2026-11-21T10:52:33.438576+00:00'
+          latency_ms: 3974
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-6.2-astra
+          resolved_model: openai/gpt-6.2-astra
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 1250
+            cached_input_tokens: 1208
+            cache_write_tokens: 39
+            output_tokens: 115
+            reasoning_tokens: 52
+            search_count: 0
+            cost_usd: '0.0054972'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 234
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: GVA
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      - component: validator
+        call_id: VC-01a1fdbc871f71078570facbebe4f1aa
+        turn_number: 12
+        status: success
+        prompt:
+          version: strict-guess-validator-v2-generic-kinds
+          hash: b514e81bac937bbcc23b4009a1e6185c663c2708492e727063f384cf8cceee3f
+        provider:
+          schema_version: 1
+          requested_at: '2026-11-21T10:52:33.439858+00:00'
+          completed_at: '2026-11-21T10:52:34.651535+00:00'
+          latency_ms: 1211
+          http_status_code: 200
+          response_cache_status: null
+          finish_reason: stop
+          retry_after_ms: null
+          recovery:
+            request_attempts: 1
+            retried_calls: 0
+            recovered_calls: 0
+            exhausted_retries: 0
+            reasons: []
+            retry_usage:
+              input_tokens: 0
+              cached_input_tokens: 0
+              cache_write_tokens: 0
+              output_tokens: 0
+              reasoning_tokens: 0
+              search_count: 0
+              cost_usd: null
+              cache_discount_usd: null
+            retry_latency_ms: 0
+          requested_model: openai/gpt-5.6-luna
+          resolved_model: openai/gpt-5.6-luna
+          requested_provider: openai
+          resolved_provider: OpenAI
+          fallback_occurred: false
+          usage:
+            input_tokens: 617
+            cached_input_tokens: 0
+            cache_write_tokens: 0
+            output_tokens: 52
+            reasoning_tokens: 17
+            search_count: 0
+            cost_usd: '0.0001858'
+            cache_discount_usd: null
+          web_search_requests: 0
+          annotation_count: 0
+          url_citation_count: 0
+          raw_output_present: true
+          raw_output_characters: 126
+          discarded_error_output_count: 0
+          router_metadata:
+            strategy: direct
+            region: ZRH
+            attempt: 1
+            is_byok: false
+            endpoint_count: 0
+            attempt_count: 0
+            pipeline: []
+      unavailable_call_count: 0
+  superseded_attempts: []
+  artifacts:
+    trial_result:
+      relative_path: runs/M-0043/BX-20261121-B-0003-official-M0043-001/subjects/T-0001/trials/trial-003/result.yml
+      record_count: 1
+      integrity_hash: null
+    error_outputs: null
+    episode_result: null
+    audit_manifest: null
+    episode_events: null
+    guesser_calls: null
+    oracle_calls: null
+    validator_calls: null
+integrity_hash: c3b4f3ffc9e6e29839ab6fa18b2376166ec87d803cf1a64f6833149ffa9281de
