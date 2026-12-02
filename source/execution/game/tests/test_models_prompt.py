@@ -858,6 +858,7 @@ def test_active_benchmark_model_routes_are_fully_pinned(
         "M-0030",
         "M-0039",
         "M-0040",
+        "M-0044",
     ],
 )
 def test_active_model_configuration_stays_out_of_guesser_visible_projection(

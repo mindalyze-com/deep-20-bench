@@ -140,17 +140,17 @@ test(
       const news = page.locator("#news");
       const entries = news.locator(".news-entry:visible");
       const archive = news.locator("summary");
-      await expect(news.locator(".news-entry")).toHaveCount(24);
+      await expect(news.locator(".news-entry")).toHaveCount(25);
       await expect(entries).toHaveCount(4);
-      await expect(entries.first()).toContainText("GPT-6.2 Astra (high) averages 14.57 questions");
+      await expect(entries.first()).toContainText("Kimi K3.1 Pro (high) averages 15.90 questions");
       await expect(entries.first().getByRole("link", { name: "View model results" })).toHaveAttribute(
         "href",
-        "/editions/1.1/models/gpt-6-2-astra-high/",
+        "/editions/1.1/models/kimi-k3-1-pro-high/",
       );
-      await expect(archive).toHaveText("Older updates (20)");
+      await expect(archive).toHaveText("Older updates (21)");
       await expectMinimumSize(archive, 44);
       await archive.click();
-      await expect(entries).toHaveCount(24);
+      await expect(entries).toHaveCount(25);
       await expect(news.getByRole("link", { name: /Read article/ })).toBeVisible();
       await expectNoViewportOverflow(page);
       await archive.click();

@@ -637,6 +637,28 @@ In the 30-game edition 1.1 run `BX-20261121-B-0003-official-M0043-001`, OpenRout
 reported 349,091 cached input tokens across 254 of 467 Guesser calls and 41,992
 cache-write tokens. Median Guesser call latency was 3.00 seconds.
 
+Date: 2026-12-01T22:37:20+01:00
+Kimi K3.1 Pro (`M-0044`) uses `moonshotai/kimi-k3.1-pro` on Decart with high
+reasoning and a 32,768-token output cap. OpenRouter lists one active Decart endpoint
+(`decart/mxfp4`) with strict JSON Schema, seed support and a 943,718-token output
+limit. Its discounted prices per million tokens are $1.24 for input, $6.20 for
+output and $0.124 for cache reads.
+[OpenRouter endpoint metadata](https://openrouter.ai/api/v1/models/moonshotai/kimi-k3.1-pro/endpoints)
+
+Decart advertises automatic prefix caching. The benchmark uses best-effort caching
+on the existing Guesser prefix and assumes ordinary input pricing for cache writes.
+The 1,024-token minimum and five-minute window are benchmark observation settings.
+The provider threshold, retention time and realized savings are unverified.
+
+The edition 1.1 opening-turn check returned a valid `ASK` on Decart in 5.957
+seconds for $0.0026164. It used 945 input tokens and 233 output tokens, including
+187 reasoning tokens. OpenRouter reported zero cache reads and writes. The check
+used an 8,192-token output cap and omitted the seed.
+
+Across all 30 scored trials, 499 of 507 Guesser calls reported cache reads,
+totaling 476,672 input tokens. The provider reported zero cache-write tokens.
+Median Guesser call latency was 3.71 seconds.
+
 Official configurations use `prompt_cache.policy: required` and must supply a compatible
 successful cache-probe artifact before a game manifest can be created. The probe makes two
 representative append-only requests and requires a cache creation/read, nonzero cached input

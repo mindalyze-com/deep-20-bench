@@ -7,6 +7,21 @@ import { setRouteContext } from "@/lib/route-context";
 
 const newsEntries = [
   {
+    date: "2026-12-02",
+    displayDate: "2 December 2026",
+    title: "Kimi K3.1 Pro (high) averages 15.90 questions in edition 1.1.",
+    summary:
+      "Kimi placed 11th of 29 models and solved all 30 rounds without a format error. " +
+      "DeepSeek V4.1 Flash 1017 averaged 22.70 questions in the same edition. " +
+      "Kimi solved the three Door handle rounds in 22, 27 and 26 questions. DeepSeek solved one of the three. " +
+      "Nine Kimi rounds were retried after the provider rate-limited their first attempts.",
+    link: {
+      type: "model",
+      editionId: "1.1",
+      modelId: "M-0044",
+    },
+  },
+  {
     date: "2026-11-21",
     displayDate: "21 November 2026",
     title: "GPT-6.2 Astra (high) averages 14.57 questions in its first Deep20Bench run.",
