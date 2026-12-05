@@ -659,6 +659,39 @@ Across all 30 scored trials, 499 of 507 Guesser calls reported cache reads,
 totaling 476,672 input tokens. The provider reported zero cache-write tokens.
 Median Guesser call latency was 3.71 seconds.
 
+Date: 2026-12-04T22:33:12+01:00
+Amazon Ergo (`M-0045`) uses `amazon/ergo-1.0` on Amazon Bedrock with high
+reasoning and a 32,768-token output cap. OpenRouter advertises strict JSON Schema
+and a 131,072-token output limit on both Bedrock endpoints. Neither lists a
+provider seed. The route pins Amazon Bedrock with fallbacks disabled.
+[OpenRouter endpoint metadata](https://openrouter.ai/api/v1/models/amazon/ergo-1.0/endpoints)
+
+The Guesser uses best-effort automatic prefix caching without explicit checkpoints
+or padding. AWS documents automatic caching and a 1,024-token minimum and
+30-minute TTL for explicit checkpoints. These are observation settings for the
+OpenRouter configuration. Global standard prices are $1 input, $3 output,
+$0.03 cache reads, and $1.25 cache writes per million tokens. The US endpoint
+lists $1.10 input, $3.30 output, and $0.033 cache reads on OpenRouter. Actual costs
+come from provider usage.
+[AWS model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html)
+[AWS prompt caching](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html)
+
+The edition 1.1 opening-turn check returned a valid `ASK` on Bedrock in 3.741
+seconds for $0.002248. It used 847 input tokens and 467 output tokens, including
+439 reasoning tokens. OpenRouter reported zero cache reads and writes. The check
+used an 8,192-token output cap and omitted the seed.
+
+During the Ergo run, the Oracle route rejected the strict schema with its
+`default` annotation. A synthetic probe without that annotation completed a web
+search and reported 1,766 cache-read tokens and 8,028 cache-write tokens. The
+adapter now omits default annotations from the provider schema. Required fields,
+local validation, and prompt-cache namespaces stay the same. The diagnostic
+does not measure the schema change's effect on cache reuse or cost.
+
+The 30 scored rounds in `BX-20261204-B-0003-official-M0045-001` reported
+625,273 cached input tokens across 421 of 601 Guesser calls and 50,121 cache-write
+tokens. Median Guesser call latency was 3.29 seconds.
+
 Official configurations use `prompt_cache.policy: required` and must supply a compatible
 successful cache-probe artifact before a game manifest can be created. The probe makes two
 representative append-only requests and requires a cache creation/read, nonzero cached input

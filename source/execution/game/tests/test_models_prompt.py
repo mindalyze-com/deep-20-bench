@@ -377,6 +377,11 @@ def test_repository_model_catalog_has_expected_active_ids() -> None:
         "M-0038",
         "M-0039",
         "M-0040",
+        "M-0041",
+        "M-0042",
+        "M-0043",
+        "M-0044",
+        "M-0045",
     )
 
 

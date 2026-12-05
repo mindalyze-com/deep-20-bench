@@ -7,6 +7,20 @@ import { setRouteContext } from "@/lib/route-context";
 
 const newsEntries = [
   {
+    date: "2026-12-05",
+    displayDate: "5 December 2026",
+    title: "Amazon Ergo (high) averages 19.13 questions in edition 1.1.",
+    summary:
+      "Ergo placed 21st of 30 models and solved 27 of 30 rounds. " +
+      "Kimi K3.1 Pro averaged 15.90 questions and solved all 30. " +
+      "On Door handle, Ergo averaged 23.00 questions and Kimi averaged 25.00.",
+    link: {
+      type: "model",
+      editionId: "1.1",
+      modelId: "M-0045",
+    },
+  },
+  {
     date: "2026-12-02",
     displayDate: "2 December 2026",
     title: "Kimi K3.1 Pro (high) averages 15.90 questions in edition 1.1.",

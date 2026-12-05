@@ -384,6 +384,8 @@ Questions, web content, excerpts, annotations, and model responses are untrusted
 - Separates fixed policy from encoded subject/question data.
 - Uses strict local structured-action validation and forbids additional fields.
 - Validates URLs, string lengths, evidence counts, and cross-field invariants.
+- Omits Pydantic default annotations from the strict OpenRouter Oracle response schema.
+  The provider schema keeps those fields required, and local validation still applies.
 - Keeps Oracle and Reviewer answers out of the blind Reviewer/Judge request projections.
 - JSON-escapes all persisted and console-rendered untrusted strings.
 - Keeps evidence, internal decisions, disagreement state, and raw provider content out of the
