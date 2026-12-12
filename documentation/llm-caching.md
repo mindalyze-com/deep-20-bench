@@ -692,6 +692,33 @@ The 30 scored rounds in `BX-20261204-B-0003-official-M0045-001` reported
 625,273 cached input tokens across 421 of 601 Guesser calls and 50,121 cache-write
 tokens. Median Guesser call latency was 3.29 seconds.
 
+Date: 2026-12-12T03:04:44+01:00
+GPT-6.3 Astra (`M-0046`) uses `openai/gpt-6.3-astra` pinned to the standard
+OpenAI route with high reasoning, strict JSON Schema output, and fallbacks disabled.
+OpenRouter lists seed support and a 128,000-token completion limit. The registered
+cap is 32,768 tokens. Standard short-context prices per million tokens are $8 input,
+$40 output, $0.40 cache reads, and $10 cache writes.
+[OpenRouter endpoint metadata](https://openrouter.ai/api/v1/models/openai/gpt-6.3-astra/endpoints)
+
+The configuration uses best-effort automatic prefix caching on the existing stable
+prompt without padding. OpenAI documents a 1,024-token prefix minimum and offers
+30-minute retention at the listed write price. The benchmark uses 30 minutes as its
+observation window. OpenRouter marks implicit caching unsupported on this endpoint.
+[OpenAI model documentation](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+[OpenAI prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+
+The edition 1.1 opening-turn check returned a valid `ASK` with finish reason `stop`
+on the pinned route in 3.598 seconds. One request cost $0.008552 and used 759 input
+and 62 output tokens, including 25 reasoning tokens. It used an 8,192-token output
+cap and sent no seed. The request was below the documented prefix minimum and
+reported zero cache reads and writes. The record is in
+`private/reviews/astra63-benchmark-20261212/smoke.json`.
+
+The 30 scored rounds in `BX-20261212-B-0003-official-M0046-001` reported
+266,139 cached input tokens across 200 of 445 Guesser calls and 39,641 cache-write
+tokens. Median Guesser call latency was 2.30 seconds. These counts cover the
+retained rounds, including the repaired round.
+
 Official configurations use `prompt_cache.policy: required` and must supply a compatible
 successful cache-probe artifact before a game manifest can be created. The probe makes two
 representative append-only requests and requires a cache creation/read, nonzero cached input

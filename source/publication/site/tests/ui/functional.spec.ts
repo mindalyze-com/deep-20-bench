@@ -338,80 +338,80 @@ test("About keeps the origin, adds dated news, and removes repeated explanations
   const news = page.locator("#news");
   await expect(news.getByRole("heading", { name: "What’s new." })).toBeVisible();
   const entries = news.locator(".news-entry");
-  await expect(entries).toHaveCount(26);
+  await expect(entries).toHaveCount(27);
   await expect(news.locator(".news-entry:visible")).toHaveCount(4);
   await news.getByRole("button", { name: "Show 4 older updates" }).click();
   await news.getByRole("button", { name: "Show 4 older updates" }).click();
   await news.getByRole("button", { name: "Show 4 older updates" }).click();
   await news.getByRole("button", { name: "Show 4 older updates" }).click();
   await news.getByRole("button", { name: "Show 4 older updates" }).click();
-  await news.getByRole("button", { name: "Show 2 older updates" }).click();
-  await expect(entries.nth(18).locator("time")).toHaveAttribute("datetime", "2026-09-05");
-  await expect(entries.nth(18).locator("time")).toHaveText("5 September 2026");
-  await expect(entries.nth(18)).toContainText("GPT-6 Astra (high) joins the leaderboard.");
-  await expect(entries.nth(18)).toContainText("15.09 questions per round in edition 1.0, with 2 failed rounds out of 35.");
+  await news.getByRole("button", { name: "Show 3 older updates" }).click();
+  await expect(entries.nth(19).locator("time")).toHaveAttribute("datetime", "2026-09-05");
+  await expect(entries.nth(19).locator("time")).toHaveText("5 September 2026");
+  await expect(entries.nth(19)).toContainText("GPT-6 Astra (high) joins the leaderboard.");
+  await expect(entries.nth(19)).toContainText("15.09 questions per round in edition 1.0, with 2 failed rounds out of 35.");
   // News links model pages. The fixture only has model pages for its three synthetic runs,
   // so other models fall back to the edition results.
-  await expect(entries.nth(18).getByRole("link", { name: "View model results" })).toHaveAttribute(
-    "href",
-    "/deep-20-bench/editions/1.0/results/",
-  );
-  await expect(entries.nth(19).locator("time")).toHaveAttribute("datetime", "2026-09-04");
-  await expect(entries.nth(19).locator("time")).toHaveText("4 September 2026");
-  await expect(entries.nth(19)).toContainText("Gemini 3.8 Flash (high) joins the leaderboard.");
-  await expect(entries.nth(19)).toContainText("13.14 questions per round in edition 1.0, with no failed rounds.");
   await expect(entries.nth(19).getByRole("link", { name: "View model results" })).toHaveAttribute(
     "href",
     "/deep-20-bench/editions/1.0/results/",
   );
-  await expect(entries.nth(20).locator("time")).toHaveAttribute("datetime", "2026-09-02");
-  await expect(entries.nth(20).locator("time")).toHaveText("2 September 2026");
-  await expect(entries.nth(20)).toContainText("Claude Fable 5.1 (high) joins the leaderboard.");
-  await expect(entries.nth(20)).toContainText("12.11 questions per round in edition 1.0, with 1 failed round out of 35.");
+  await expect(entries.nth(20).locator("time")).toHaveAttribute("datetime", "2026-09-04");
+  await expect(entries.nth(20).locator("time")).toHaveText("4 September 2026");
+  await expect(entries.nth(20)).toContainText("Gemini 3.8 Flash (high) joins the leaderboard.");
+  await expect(entries.nth(20)).toContainText("13.14 questions per round in edition 1.0, with no failed rounds.");
   await expect(entries.nth(20).getByRole("link", { name: "View model results" })).toHaveAttribute(
     "href",
     "/deep-20-bench/editions/1.0/results/",
   );
-  await expect(entries.nth(21).locator("time")).toHaveAttribute("datetime", "2026-08-30");
-  await expect(entries.nth(21).locator("time")).toHaveText("30 August 2026");
-  await expect(entries.nth(21)).toContainText("Behind Deep20Bench: the hard part wasn’t the game.");
-  await expect(entries.nth(21)).toContainText(
-    "Patrick writes about what it took to build Deep20Bench: wrong answers from the answering model, the blind second check, format errors, and the design choices along the way.",
-  );
-  await expect(entries.nth(21).getByRole("link", { name: /Read article/ })).toHaveAttribute(
-    "href",
-    "https://medium.com/@patrick.heusser/i-built-an-llm-benchmark-around-twenty-questions-the-hard-part-wasnt-the-game-e743c0683da8",
-  );
-  await expect(entries.nth(22).locator("time")).toHaveAttribute("datetime", "2026-08-23");
-  await expect(entries.nth(22).locator("time")).toHaveText("23 August 2026");
-  await expect(entries.nth(22)).toContainText("We tried Ox Alpha (high) from OpenRouter.");
-  await expect(entries.nth(22)).toContainText(
-    "An anonymous stealth model on OpenRouter. It averaged 17.60 questions per round in edition 1.0, 12th of 15 models at the time.",
-  );
-  await expect(entries.nth(22).getByRole("link", { name: "View model results" })).toHaveAttribute(
+  await expect(entries.nth(21).locator("time")).toHaveAttribute("datetime", "2026-09-02");
+  await expect(entries.nth(21).locator("time")).toHaveText("2 September 2026");
+  await expect(entries.nth(21)).toContainText("Claude Fable 5.1 (high) joins the leaderboard.");
+  await expect(entries.nth(21)).toContainText("12.11 questions per round in edition 1.0, with 1 failed round out of 35.");
+  await expect(entries.nth(21).getByRole("link", { name: "View model results" })).toHaveAttribute(
     "href",
     "/deep-20-bench/editions/1.0/results/",
   );
-  await expect(entries.nth(23).locator("time")).toHaveAttribute("datetime", "2026-08-17");
-  await expect(entries.nth(23).locator("time")).toHaveText("17 August 2026");
-  await expect(entries.nth(23)).toContainText("Gemini 3.7 Flash (high) joins the leaderboard.");
-  await expect(entries.nth(23)).toContainText("14.03 questions per round in edition 1.0, with 1 failed round out of 35.");
+  await expect(entries.nth(22).locator("time")).toHaveAttribute("datetime", "2026-08-30");
+  await expect(entries.nth(22).locator("time")).toHaveText("30 August 2026");
+  await expect(entries.nth(22)).toContainText("Behind Deep20Bench: the hard part wasn’t the game.");
+  await expect(entries.nth(22)).toContainText(
+    "Patrick writes about what it took to build Deep20Bench: wrong answers from the answering model, the blind second check, format errors, and the design choices along the way.",
+  );
+  await expect(entries.nth(22).getByRole("link", { name: /Read article/ })).toHaveAttribute(
+    "href",
+    "https://medium.com/@patrick.heusser/i-built-an-llm-benchmark-around-twenty-questions-the-hard-part-wasnt-the-game-e743c0683da8",
+  );
+  await expect(entries.nth(23).locator("time")).toHaveAttribute("datetime", "2026-08-23");
+  await expect(entries.nth(23).locator("time")).toHaveText("23 August 2026");
+  await expect(entries.nth(23)).toContainText("We tried Ox Alpha (high) from OpenRouter.");
+  await expect(entries.nth(23)).toContainText(
+    "An anonymous stealth model on OpenRouter. It averaged 17.60 questions per round in edition 1.0, 12th of 15 models at the time.",
+  );
   await expect(entries.nth(23).getByRole("link", { name: "View model results" })).toHaveAttribute(
     "href",
     "/deep-20-bench/editions/1.0/results/",
   );
-  await expect(entries.nth(24).locator("time")).toHaveAttribute("datetime", "2026-08-15");
-  await expect(entries.nth(24).locator("time")).toHaveText("15 August 2026");
-  await expect(entries.nth(24)).toContainText("Grok 4.6 (high) joins the leaderboard.");
-  await expect(entries.nth(24)).toContainText("14.29 questions per round in edition 1.0, with no failed rounds.");
+  await expect(entries.nth(24).locator("time")).toHaveAttribute("datetime", "2026-08-17");
+  await expect(entries.nth(24).locator("time")).toHaveText("17 August 2026");
+  await expect(entries.nth(24)).toContainText("Gemini 3.7 Flash (high) joins the leaderboard.");
+  await expect(entries.nth(24)).toContainText("14.03 questions per round in edition 1.0, with 1 failed round out of 35.");
   await expect(entries.nth(24).getByRole("link", { name: "View model results" })).toHaveAttribute(
     "href",
     "/deep-20-bench/editions/1.0/results/",
   );
-  await expect(entries.nth(25).locator("time")).toHaveAttribute("datetime", "2026-08-05");
-  await expect(entries.nth(25).locator("time")).toHaveText("5 August 2026");
-  await expect(entries.nth(25)).toContainText("Claude Fable 5 (high) joins the leaderboard.");
+  await expect(entries.nth(25).locator("time")).toHaveAttribute("datetime", "2026-08-15");
+  await expect(entries.nth(25).locator("time")).toHaveText("15 August 2026");
+  await expect(entries.nth(25)).toContainText("Grok 4.6 (high) joins the leaderboard.");
+  await expect(entries.nth(25)).toContainText("14.29 questions per round in edition 1.0, with no failed rounds.");
   await expect(entries.nth(25).getByRole("link", { name: "View model results" })).toHaveAttribute(
+    "href",
+    "/deep-20-bench/editions/1.0/results/",
+  );
+  await expect(entries.nth(26).locator("time")).toHaveAttribute("datetime", "2026-08-05");
+  await expect(entries.nth(26).locator("time")).toHaveText("5 August 2026");
+  await expect(entries.nth(26)).toContainText("Claude Fable 5 (high) joins the leaderboard.");
+  await expect(entries.nth(26).getByRole("link", { name: "View model results" })).toHaveAttribute(
     "href",
     "/deep-20-bench/editions/1.0/models/synthetic-model-12-high/",
   );
@@ -430,25 +430,26 @@ test("news reveals older updates in batches and returns to the latest", { tag: [
   const visibleEntries = news.locator(".news-entry:visible");
   const status = news.getByRole("status");
   const latestOnly = news.getByRole("button", { name: "Show latest only" });
-  await expect(entries).toHaveCount(26);
+  await expect(entries).toHaveCount(27);
   await expect(visibleEntries).toHaveCount(4);
-  await expect(status).toHaveText("Showing 4 of 26 updates");
+  await expect(status).toHaveText("Showing 4 of 27 updates");
   await expect(latestOnly).toHaveCount(0);
-  await expect(entries.first().locator("time")).toHaveAttribute("datetime", "2026-12-05");
-  await expect(entries.first()).toContainText("Amazon Ergo (high) averages 19.13 questions");
-  await expect(entries.nth(1)).toContainText("Kimi K3.1 Pro (high) averages 15.90 questions");
-  await expect(entries.nth(2)).toContainText("GPT-6.2 Astra (high) averages 14.57 questions");
+  await expect(entries.first().locator("time")).toHaveAttribute("datetime", "2026-12-12");
+  await expect(entries.first()).toContainText("GPT-6.3 Astra (high) averages 13.83 questions");
+  await expect(entries.nth(1)).toContainText("Amazon Ergo (high) averages 19.13 questions");
+  await expect(entries.nth(2)).toContainText("Kimi K3.1 Pro (high) averages 15.90 questions");
+  await expect(entries.nth(3)).toContainText("GPT-6.2 Astra (high) averages 14.57 questions");
   await expect(entries.first().getByRole("link", { name: "View model results" })).toHaveAttribute(
     "href",
     "/deep-20-bench/editions/1.1/results/",
   );
-  await expect(entries.nth(3)).toContainText("Gemini 4 Neon (high) averages 13.90 questions");
-  await expect(entries.nth(4)).toContainText("GPT-6.2 Sol (high) averages 14.67 questions");
-  await expect(entries.nth(5)).toContainText("Gemini 4 Hydrogen averages 14.93 questions");
-  await expect(entries.nth(6)).toContainText("Claude Fable 5.2 (high) joins the leaderboard.");
-  await expect(entries.nth(6)).toContainText("14.57 questions per round in edition 1.1, third of 24 models");
+  await expect(entries.nth(4)).toContainText("Gemini 4 Neon (high) averages 13.90 questions");
+  await expect(entries.nth(5)).toContainText("GPT-6.2 Sol (high) averages 14.67 questions");
+  await expect(entries.nth(6)).toContainText("Gemini 4 Hydrogen averages 14.93 questions");
+  await expect(entries.nth(7)).toContainText("Claude Fable 5.2 (high) joins the leaderboard.");
+  await expect(entries.nth(7)).toContainText("14.57 questions per round in edition 1.1, third of 24 models");
 
-  for (const [previousCount, batchSize, expectedCount] of [[4, 4, 8], [8, 4, 12], [12, 4, 16], [16, 4, 20], [20, 4, 24], [24, 2, 26]]) {
+  for (const [previousCount, batchSize, expectedCount] of [[4, 4, 8], [8, 4, 12], [12, 4, 16], [16, 4, 20], [20, 4, 24], [24, 3, 27]]) {
     const showOlder = news.getByRole("button", { name: `Show ${batchSize} older ${batchSize === 1 ? "update" : "updates"}` });
     await expectMinimumSize(showOlder, 44);
     await showOlder.scrollIntoViewIfNeeded();
@@ -456,7 +457,7 @@ test("news reveals older updates in batches and returns to the latest", { tag: [
     const previousScroll = await page.evaluate(() => window.scrollY);
     await showOlder.press("Enter");
     await expect(visibleEntries).toHaveCount(expectedCount);
-    await expect(status).toHaveText(`Showing ${expectedCount} of 26 updates`);
+    await expect(status).toHaveText(`Showing ${expectedCount} of 27 updates`);
     await expect(entries.nth(previousCount)).toBeFocused();
     expect(Math.abs(await page.evaluate(() => window.scrollY) - previousScroll)).toBeLessThanOrEqual(1);
     await expectNoViewportOverflow(page);
@@ -466,7 +467,7 @@ test("news reveals older updates in batches and returns to the latest", { tag: [
   await expectMinimumSize(latestOnly, 44);
   await latestOnly.click();
   await expect(visibleEntries).toHaveCount(4);
-  await expect(status).toHaveText("Showing 4 of 26 updates");
+  await expect(status).toHaveText("Showing 4 of 27 updates");
   await expect(news.getByRole("button", { name: "Show 4 older updates" })).toBeFocused();
   await expect(latestOnly).toHaveCount(0);
 });

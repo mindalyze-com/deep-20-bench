@@ -7,6 +7,20 @@ import { setRouteContext } from "@/lib/route-context";
 
 const newsEntries = [
   {
+    date: "2026-12-12",
+    displayDate: "12 December 2026",
+    title: "GPT-6.3 Astra (high) averages 13.83 questions in edition 1.1.",
+    summary:
+      "It placed third of 31 models and solved all 30 rounds without a format error. " +
+      "GPT-6.2 Astra averaged 14.57 questions, and GPT-6 Astra averaged 13.67. " +
+      "One round was retried after the answering model returned an invalid response.",
+    link: {
+      type: "model",
+      editionId: "1.1",
+      modelId: "M-0046",
+    },
+  },
+  {
     date: "2026-12-05",
     displayDate: "5 December 2026",
     title: "Amazon Ergo (high) averages 19.13 questions in edition 1.1.",
