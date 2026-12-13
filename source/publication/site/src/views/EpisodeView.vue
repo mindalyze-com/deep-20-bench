@@ -410,7 +410,7 @@ onActivated(() => {
 
 .episode-tabs small {
   font-size: var(--text-caption);
-  opacity: 0.7;
+  color: var(--ink-soft);
 }
 
 .contract-warning {

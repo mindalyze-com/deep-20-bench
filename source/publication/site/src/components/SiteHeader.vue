@@ -16,6 +16,18 @@ const links = [
   { label: "Data", name: "data" },
 ] as const;
 
+const mobileLinks = [
+  ...links.slice(0, 2),
+  { label: "Models", name: "models" },
+  { label: "Compare runs", name: "results-compare" },
+  ...links.slice(2),
+];
+const mobileActive = computed(() => {
+  if (route.name === "models" || route.name === "model") return "Models";
+  if (route.name === "results-compare") return "Compare runs";
+  return active.value;
+});
+
 const active = computed(() =>
   typeof route.meta.nav === "string" ? route.meta.nav : null,
 );
@@ -99,10 +111,10 @@ watch(() => route.fullPath, closeMobileNavigation);
         ></div>
         <nav aria-label="Mobile primary navigation">
           <RouterLink
-            v-for="link in links"
+            v-for="link in mobileLinks"
             :key="`mobile-${link.name}`"
             :to="editionRoute(link.name)"
-            :aria-current="active === link.label ? 'page' : undefined"
+            :aria-current="mobileActive === link.label ? 'page' : undefined"
             @click="closeMobileNavigation"
           >
             <span>{{ link.label }}</span>

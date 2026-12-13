@@ -9,12 +9,15 @@ const retry = (): void => {
 };
 </script>
 <template>
-  <div id="route-content" class="page content-section" tabindex="-1">
+  <div id="route-content" class="page content-section recovery-page" tabindex="-1">
     <div class="content-inner">
       <section class="error-state" role="alert">
         <h1>Publication unavailable</h1>
-        <p>The edition settings could not be loaded. Try again.</p>
-        <button class="button button-primary" type="button" @click="retry">Try again</button>
+        <p>The edition settings could not be loaded.</p>
+        <div class="button-row">
+          <button class="button button-primary" type="button" @click="retry">Try again</button>
+          <RouterLink class="button button-secondary" to="/">Go home</RouterLink>
+        </div>
       </section>
     </div>
   </div>

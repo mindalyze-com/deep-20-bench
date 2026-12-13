@@ -9,6 +9,7 @@ import PublicationTime from "@/components/PublicationTime.vue";
 import RankBadge from "@/components/RankBadge.vue";
 import { getModel, peekModel } from "@/lib/api";
 import {
+  date,
   duration,
   formatCount,
   moneyEpisode,
@@ -58,6 +59,10 @@ const roundsById = computed(() => new Map(
     subject.rounds.map((item) => [`${item.target_id}/${item.trial_id}`, item] as const)),
 ));
 const history = computed(() => model.value?.runs?.length ? model.value.runs : result.value ? [result.value] : []);
+const example = computed(() => {
+  const reference = model.value?.observations.find(item => item.kind === "fewest_questions")?.rounds[0];
+  return reference ? roundFor(reference) : undefined;
+});
 const formatErrors = computed(() => result.value?.contract?.violations ?? 0);
 
 const ordinal = (value: number): string => {
@@ -156,7 +161,7 @@ const scopeText = computed(() => {
   const current = model.value;
   if (current === null) return "";
   const subjects = current.subjects.length;
-  return `These results come from one run: ${subjects} fixed ${plural(subjects, "subject")}, ` +
+  return `This run used ${subjects} fixed ${plural(subjects, "subject")}, ` +
     `${current.iterations} ${plural(current.iterations, "round")} each, a ` +
     `${current.max_questions}-question limit, and reasoning setting ` +
     `${reasoningEffortLabel(current.result.model.reasoning_effort).toLowerCase()}. ` +
@@ -193,27 +198,45 @@ watch(result, applyContext);
           <div>
             <p class="eyebrow">Model summary · Edition {{ editionLabel }}</p>
             <h1><ModelName :name="name" dark /></h1>
-          </div>
-          <div class="lede model-lede">
-            <p>{{ scopeText }}</p>
-            <p>
-              Latest qualifying run. Earlier test dates and their individual scores are listed below.
-            </p>
             <div class="button-row">
-              <RouterLink class="button button-primary" :to="runRoute(executionId)">
-                See all {{ result.terminal_trials }} rounds →
+              <RouterLink class="button button-primary run-callout" :to="runRoute(executionId)">
+                Open full run →
               </RouterLink>
               <RouterLink class="button button-secondary" :to="comparisonRoute([executionId], editionId)">
                 Compare this run
               </RouterLink>
-              <RouterLink class="button button-secondary" :to="editionRoute('models')">
-                All models
-              </RouterLink>
             </div>
-            <p class="run-cta-hint">Every question, answer, guess, and source.</p>
+            <p class="run-cta-hint">All {{ result.terminal_trials }} rounds with questions, answers, guesses and sources.</p>
+          </div>
+          <div class="recent-runs">
+            <p class="eyebrow">Question score · Lower is better</p>
+            <RouterLink
+              v-for="run in history.slice(0, 2)"
+              :key="run.execution_id!"
+              :to="runRoute(run.execution_id!)"
+            >
+              <span>{{ run.execution_id === executionId ? 'Latest' : 'Previous' }}</span>
+              <PublicationTime v-if="run.completed_at" :value="run.completed_at"
+                :date-only="history.every(item => item === run || !item.completed_at || date(item.completed_at) !== date(run.completed_at!))" />
+              <strong>{{ number(run.question_score) }}</strong>
+              <span aria-hidden="true">→</span>
+            </RouterLink>
+            <RouterLink v-if="history[1]?.execution_id" class="compare-dates"
+              :to="comparisonRoute([history[1].execution_id, executionId], editionId, history[1].execution_id)">
+              Compare these dates →
+            </RouterLink>
           </div>
         </div>
       </section>
+
+      <nav class="model-sections site-boundary-shell" aria-label="Model results">
+        <div class="site-boundary">
+          <a href="#observations">Highlights</a>
+          <a href="#subjects">Subjects</a>
+          <a href="#history">Runs ({{ history.length }})</a>
+          <RouterLink :to="editionRoute('models')">All models →</RouterLink>
+        </div>
+      </nav>
 
       <section class="content-section" aria-labelledby="model-result-title">
         <div class="content-inner">
@@ -259,28 +282,26 @@ watch(result, applyContext);
               </dd>
             </div>
           </dl>
-          <RouterLink class="run-callout" :to="runRoute(executionId)">
+          <RouterLink v-if="example" class="example-round" :to="roundLink(example)">
             <span>
-              <strong>See how {{ result.model.display_name }} played.</strong>
-              All {{ result.terminal_trials }} rounds, with every question, answer, guess,
-              and source.
+              <strong>Fewest questions in a solved round</strong>
+              {{ subjectName(example.target_id) }} · Round {{ example.trial_number }} ·
+              {{ formatCount(example.counted_questions, "question") }}
             </span>
-            <span class="run-callout-action" aria-hidden="true">Open the full run →</span>
+            <span>Read the transcript →</span>
           </RouterLink>
         </div>
       </section>
 
-      <section class="content-section" aria-labelledby="model-observations-title">
+      <section id="observations" class="content-section" aria-labelledby="model-observations-title">
         <div class="content-inner">
           <header class="section-heading">
             <div>
               <p class="eyebrow">Observations</p>
-              <h2 id="model-observations-title">What stood out in this run.</h2>
+              <h2 id="model-observations-title">Latest run highlights.</h2>
             </div>
             <p>
-              Counts and ranks from this run only. A subject rank compares this model’s
-              average on that subject with every other model in this edition. Each item links
-              to its rounds.
+              {{ scopeText }}
             </p>
           </header>
           <div class="observation-groups">
@@ -316,7 +337,7 @@ watch(result, applyContext);
         </div>
       </section>
 
-      <section class="content-section" aria-labelledby="model-subjects-title">
+      <section id="subjects" class="content-section" aria-labelledby="model-subjects-title">
         <div class="content-inner">
           <header class="section-heading">
             <div>
@@ -326,11 +347,11 @@ watch(result, applyContext);
             <p>
               Failed rounds count as {{ model.max_questions + 1 }} questions. Rank compares
               this subject's average with the other models in edition {{ editionLabel }}.
-              Select a subject or a round to see the game.
+              Round links show the question count. Select one to read its transcript.
             </p>
           </header>
           <div class="table-wrap">
-            <table class="data-table model-subject-table">
+            <table class="data-table model-subject-table stacked-table">
               <thead>
                 <tr>
                   <th scope="col">Subject</th>
@@ -347,20 +368,21 @@ watch(result, applyContext);
                       {{ subject.display_name }}
                     </RouterLink>
                   </th>
-                  <td data-numeric>{{ number(subject.average_questions) }}</td>
+                  <td data-numeric><span class="cell-label">Avg. questions</span>{{ number(subject.average_questions) }}</td>
                   <td data-numeric>
+                    <span class="cell-label">Rank</span>
                     {{ subject.rank === null ? "-" : `${subject.rank} of ${subject.ranked_models}` }}
                   </td>
-                  <td data-numeric>{{ subject.successful }} of {{ subject.rounds.length }}</td>
+                  <td data-numeric><span class="cell-label">Solved</span>{{ subject.successful }} of {{ subject.rounds.length }}</td>
                   <td class="round-links">
-                    <template v-for="(item, position) in subject.rounds" :key="item.trial_id">
-                      <template v-if="position > 0">, </template>
+                    <template v-for="item in subject.rounds" :key="item.trial_id">
                       <RouterLink
                         v-if="item.status !== 'infrastructure_failure'"
                         :to="roundLink(item)"
                         :aria-label="`Round ${item.trial_number}: ${item.status === 'success' ? `solved in ${item.counted_questions} questions` : outcomeLabel(item.terminal_reason ?? item.status)}`"
                       >
-                        {{ item.status === "success" ? item.counted_questions : "not solved" }}
+                        <span>R{{ item.trial_number }}</span>
+                        {{ item.status === "success" ? item.counted_questions : "Failed" }}
                       </RouterLink>
                       <span v-else>{{ outcomeLabel(item.status) }}</span>
                     </template>
@@ -372,7 +394,7 @@ watch(result, applyContext);
         </div>
       </section>
 
-      <section class="content-section" aria-labelledby="model-history-title">
+      <section id="history" class="content-section" aria-labelledby="model-history-title">
         <div class="content-inner">
           <header class="section-heading">
             <div>
@@ -384,25 +406,24 @@ watch(result, applyContext);
             </p>
           </header>
           <div class="run-history-table">
-            <table>
+            <table class="stacked-table">
               <caption class="visually-hidden">Dated runs of {{ name }} in edition {{ editionLabel }}</caption>
               <thead><tr><th>Completed</th><th>Question score</th><th>Solved</th><th>Format errors</th><th>Explore</th></tr></thead>
               <tbody><tr v-for="run in history" :key="run.execution_id!" :class="{ 'latest-run': run.is_latest !== false }">
-                <th scope="row"><PublicationTime v-if="run.completed_at" :value="run.completed_at" date-only /><small>{{ run.is_latest !== false ? 'Latest' : 'Earlier run' }}</small></th>
-                <td>{{ number(run.question_score) }}</td><td>{{ run.successful }}/{{ run.terminal_trials }}</td><td>{{ run.contract?.violations ?? 0 }}</td>
+                <th scope="row"><PublicationTime v-if="run.completed_at" :value="run.completed_at" /><small>{{ run.is_latest !== false ? 'Latest' : 'Earlier run' }}</small></th>
+                <td><span class="cell-label">Score</span>{{ number(run.question_score) }}</td>
+                <td><span class="cell-label">Solved</span>{{ run.successful }}/{{ run.terminal_trials }}</td>
+                <td><span class="cell-label">Format errors</span>{{ run.contract?.violations ?? 0 }}</td>
                 <td><RouterLink :to="runRoute(run.execution_id!)">Open run →</RouterLink>
                   <RouterLink v-if="run.execution_id !== executionId" :to="comparisonRoute([run.execution_id!, executionId], editionId, run.execution_id!)">Compare with latest →</RouterLink>
                 </td>
               </tr></tbody>
             </table>
           </div>
-          <div v-if="history.length > 1" class="button-row">
-            <RouterLink class="button button-secondary" :to="comparisonRoute([history[1]!.execution_id!, executionId], editionId, history[1]!.execution_id!)">Compare latest with previous run</RouterLink>
-          </div>
           <ul v-if="model.other_editions.length" class="run-history">
             <li v-for="other in model.other_editions" :key="other.edition_id">Edition {{ other.edition_label }}:
               <RouterLink :to="modelRoute(other.slug, other.edition_id)">question score {{ number(other.question_score) }}</RouterLink>.
-              Different rules and subjects; scores are not comparable across editions.
+              Each edition uses different subjects and rules. Compare scores within one edition.
             </li>
           </ul>
           <p class="model-related">
@@ -417,58 +438,69 @@ watch(result, applyContext);
 </template>
 
 <style scoped>
-.model-lede .button-row {
-  margin-top: 1.25rem;
-}
-
+.page-hero { padding-block: clamp(1.75rem, 4vw, 3.5rem); }
+.page-hero-inner { align-items: center; }
+.page-hero h1 { max-width: none; font-size: clamp(2.35rem, 5vw, 4.5rem); }
+.button-row { margin-top: 1.25rem; }
 .run-cta-hint {
-  margin: 0.6rem 0 0;
-  color: rgb(255 255 255 / 65%);
+  margin: 0.8rem 0 0;
+  color: var(--text-inverse-muted);
   font-size: var(--text-small);
 }
 
-/* The run holds the full games; this panel points there right after the headline numbers. */
-.run-callout {
+.recent-runs { min-width: 0; }
+.recent-runs .eyebrow { color: var(--text-inverse-muted); }
+.recent-runs a {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 1.25rem;
-  padding: 1rem 1.25rem;
-  border: var(--rule-default);
-  border-left: 3px solid var(--blue);
-  background: var(--paper-bright);
-  color: var(--ink);
+  gap: 0.75rem;
+  min-height: 52px;
+  border-top: var(--rule-inverse);
+  font-size: var(--text-small);
   text-decoration: none;
 }
 
-.run-callout:hover,
-.run-callout:focus-visible {
-  border-color: var(--blue);
+.recent-runs a:hover { text-decoration: underline; }
+.recent-runs a > span:first-child { width: 4rem; color: var(--text-inverse-muted); }
+.recent-runs strong { margin-left: auto; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.recent-runs a:first-of-type strong,
+.recent-runs .compare-dates { color: var(--acid); }
+.recent-runs .compare-dates { min-height: 44px; font-weight: var(--font-weight-semibold); }
+.model-sections { background: var(--surface-raised); border-bottom: var(--rule-default); }
+.model-sections > div { display: flex; gap: clamp(0.65rem, 4vw, 2rem); }
+.model-sections a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--blue-ink);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-semibold);
+  text-underline-offset: 0.2em;
 }
 
-.run-callout strong {
-  margin-right: 0.35rem;
+.model-sections a:last-child { margin-left: auto; }
+.content-section { padding-block: clamp(1.5rem, 3vw, 3rem); }
+.section-heading { margin-bottom: 1.4rem; gap: 1rem; }
+.section-heading h2 { max-width: none; font-size: clamp(2rem, 3vw, 3rem); }
+.model-facts { margin: 0; }
+.example-round {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border: var(--rule-default);
+  border-left: 3px solid var(--blue);
+  border-top: 0;
+  background: var(--surface-raised);
+  font-size: var(--text-small);
+  text-decoration: none;
 }
 
-.run-callout > span:first-child {
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-.run-callout strong {
-  color: var(--ink);
-}
-
-.run-callout-action {
-  flex: 0 0 auto;
-  padding: 0.55rem 0.9rem;
-  background: var(--acid);
-  color: var(--ink);
-  font-size: var(--text-ui);
-  font-weight: var(--font-weight-bold);
-}
+.example-round strong { display: block; margin-bottom: 0.2rem; }
+.example-round span:last-child { color: var(--blue-ink); font-weight: var(--font-weight-bold); }
+.example-round:hover span:last-child { text-decoration: underline; }
 
 .model-facts dd small {
   display: block;
@@ -513,9 +545,28 @@ watch(result, applyContext);
   color: var(--text-secondary);
 }
 
-.round-links {
-  white-space: nowrap;
+.observation-rounds a { white-space: nowrap; color: var(--blue-ink); }
+.model-subject-table tbody :is(td, th) { vertical-align: middle; padding-block: 0.4rem; }
+.model-subject-table tbody a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue-ink);
+  text-underline-offset: 0.18em;
 }
+
+.round-links a {
+  gap: 0.35rem;
+  margin-right: 0.3rem;
+  padding-inline: 0.55rem;
+  background: var(--surface-accent-soft);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.round-links a:hover { text-decoration: underline; }
+.round-links span { color: var(--text-secondary); font-size: var(--text-caption); }
+
 
 .run-history {
   margin: 0 0 1.25rem;
@@ -535,18 +586,27 @@ watch(result, applyContext);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .round-links {
-    white-space: normal;
-  }
+  .button-row { gap: 0.5rem; }
+  .button-row a { flex: 1 0 auto; padding-inline: 0.45rem; }
+  .model-sections > div { gap: 0; justify-content: space-between; }
+  .model-sections a { font-size: 0.78rem; }
+  .model-sections a:last-child { margin: 0; }
+  .recent-runs time { min-width: 0; }
+  .model-facts > div { padding: 0.85rem; }
+  .model-facts dd small { font-size: 0.8rem; }
+  .model-rank { flex-wrap: wrap; }
 }
-</style>
-
-<style scoped>
 .run-history-table { overflow-x: auto; margin: 1rem 0; border: var(--rule-default); border-radius: 6px; }
 .run-history-table table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
 .run-history-table th, .run-history-table td { padding: 0.85rem 1rem; border-bottom: var(--rule-default); white-space: nowrap; }
 .run-history-table thead { background: var(--surface-raised); }
 .run-history-table small { display: block; color: var(--text-secondary); font-size: 0.75rem; font-weight: 400; margin-top: 0.2rem; }
-.run-history-table td:last-child a { display: block; padding-block: 0.4rem; min-height: 36px; }
+.run-history-table td:last-child a { display: block; padding-block: 0.4rem; min-height: 44px; }
 .latest-run { background: var(--surface-accent-soft); }
+
+@media (max-width: 900px) {
+  .round-links a { margin: 0; flex: 1 0 auto; justify-content: center; }
+  .run-history-table td:last-child a { display: inline-flex; align-items: center; padding-right: 0.6rem; color: var(--blue-ink); }
+
+}
 </style>

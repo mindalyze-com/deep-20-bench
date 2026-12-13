@@ -14,7 +14,14 @@ test.beforeEach(async ({ page }) => {
 const routes = parseRouteMetadata(JSON.parse(
   readFileSync(path.join(docsRoot, "data", "routes.json"), "utf8"),
 ) as unknown);
-const subjects = routes.filter((entry) => /\/subjects\/[^/]+$/.test(entry.route));
+// Follow two visible leaderboard links within the same edition.
+const index = JSON.parse(readFileSync(path.join(docsRoot, "data", "editions.json"), "utf8")) as { default_edition_id: string };
+const ranked = JSON.parse(readFileSync(path.join(docsRoot, "data", "editions", index.default_edition_id, "leaderboard.json"), "utf8")) as {
+  leaderboard: { execution_id: string }[];
+};
+const visibleRuns = new Set(ranked.leaderboard.map(row => row.execution_id));
+const subjects = routes.filter((entry) =>
+  /\/subjects\/[^/]+$/.test(entry.route) && visibleRuns.has(entry.route.split("/")[1]!));
 const firstSubject = subjects[0];
 const secondSubject = subjects.find((entry) =>
   entry.route !== firstSubject?.route &&
@@ -26,7 +33,7 @@ if (firstSubject === undefined || secondSubject === undefined) {
 const episode = routes.find((entry) => entry.route.startsWith(`${firstSubject.route}/episodes/`));
 if (episode === undefined) throw new Error("Metadata tests require a public episode.");
 
-// Results link each model's stable page; the run is one step further.
+// Check the stable model page as well as its full report.
 const editionsIndex = JSON.parse(readFileSync(path.join(docsRoot, "data", "editions.json"), "utf8")) as {
   editions: { edition_id: string; models: { model_id: string; slug: string }[] }[];
 };

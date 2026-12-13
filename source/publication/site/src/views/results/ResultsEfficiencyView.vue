@@ -341,7 +341,8 @@ const efficiencyHistory = computed(() => resultHistory(
                   :rank="idealDistanceRank(row)"
                   :name="row.model.display_name"
                   :meta="row.model.provider"
-                      :date="row.completed_at"
+                  :execution-id="row.execution_id"
+                  :date="row.completed_at"
                   :to="
                     row.execution_id === null ? null : modelSummaryRoute(row.model.model_id, row.execution_id)
                   "
@@ -373,6 +374,7 @@ const efficiencyHistory = computed(() => resultHistory(
               :rank="idealDistanceRank(row) ?? '-'"
               :name="row.model.display_name"
               :provider="row.model.provider"
+              :execution-id="row.execution_id"
               :date="row.completed_at"
               :to="row.execution_id === null ? null : modelSummaryRoute(row.model.model_id, row.execution_id)"
               :metrics="[
@@ -397,15 +399,17 @@ const efficiencyHistory = computed(() => resultHistory(
             missing.
           </p>
 
-          <section v-if="earlier.length" class="earlier-efficiency" aria-label="Earlier dated runs">
-            <h3>Earlier dated runs</h3>
+          <section v-if="earlier.length" class="earlier-efficiency" aria-label="Other dated runs">
+            <h3>Other dated runs</h3>
             <p>Recorded scores and model costs. Current normalized efficiency ranks apply to the latest dates only.</p>
-            <div class="table-wrap"><table class="data-table"><thead><tr><th>Model</th><th>Completed</th><th>Question score</th><th>Model cost / round</th><th>Compare</th></tr></thead>
+            <div class="table-wrap"><table class="data-table stacked-table"><thead><tr><th>Model</th><th>Completed</th><th>Question score</th><th>Model cost / round</th><th>Compare</th></tr></thead>
               <tbody><tr v-for="row in earlier" :key="row.execution_id!">
                 <th scope="row"><RouterLink :to="runRoute(row.execution_id!)">{{ row.model.display_name }}</RouterLink></th>
-                <td><PublicationTime v-if="row.completed_at" :value="row.completed_at" date-only /></td>
-                <td>{{ number(row.question_score) }}</td><td>{{ moneyEpisode(row.guesser_cost_per_episode_usd) }}</td>
-                <td><RouterLink v-if="latestExecution(row)" :to="comparisonRoute([row.execution_id!, latestExecution(row)!], undefined, row.execution_id!)">Compare with latest →</RouterLink></td>
+                <td><span class="cell-label">Completed</span><PublicationTime v-if="row.completed_at" :value="row.completed_at" date-only /></td>
+                <td><span class="cell-label">Score</span>{{ number(row.question_score) }}</td>
+                <td><span class="cell-label">Cost / round</span>{{ moneyEpisode(row.guesser_cost_per_episode_usd) }}</td>
+                <td><RouterLink v-if="latestExecution(row)" :to="comparisonRoute([row.execution_id!, latestExecution(row)!], undefined, row.execution_id!)">Compare with latest →</RouterLink>
+                  <RouterLink v-else :to="comparisonRoute([row.execution_id!])">Compare this run →</RouterLink></td>
               </tr></tbody>
             </table></div>
           </section>

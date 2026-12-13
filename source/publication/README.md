@@ -644,7 +644,7 @@ Unavailable values remain unavailable. Cost-efficiency normalization is not reca
 the selected subset.
 
 Share URLs store ordered execution IDs in `runs`, expanded subject IDs in `expanded`,
-the round `metric`, an optional baseline execution ID, and subject `sort`. These links retain exact run snapshots. Legacy `models` links resolve once to the latest published runs and are replaced with execution-based URLs. Run dates, date selectors and complete-report links appear in every comparison column. Edition switches retain matching model IDs and subjects,
+the round `metric`, an optional baseline execution ID, and subject `sort`. These links retain exact run snapshots. Legacy `models` links resolve once to the latest published runs and are replaced with execution-based URLs. Each column shows the run date and full report link. A date selector appears when the model has several runs. Edition switches retain matching model IDs and subjects,
 drop unavailable models with a notice, and read the destination's round counts. Round rows
 align by subject ID and round number within an edition, without implying statistical pairing.
 Share prefers the native Web Share API, which requires a secure context. Its fallback panel
@@ -678,8 +678,12 @@ Each model with a selected official run has one summary page per edition:
 ```
 
 The page keeps its address when a newer qualifying run replaces the selected run. Model names
-in the homepage, results tables, charts, and news link here; run pages link back with
-"Model summary". The slug comes from the display name of the selected signed run: lowercase,
+on the homepage, in results tables, charts and news link here. Run pages link back with
+"Model summary". Each results row and mobile card also opens its dated report directly
+through "Open run". The model index supports filtering by name or provider. A model
+summary shows the two most recent scores, links to all dates and offers direct access to
+the full report and individual rounds. When a report has no model page, news links to
+the published report. The slug comes from the display name of the selected signed run: lowercase,
 with each run of characters outside `a-z0-9` replaced by one hyphen (`GPT-6 Astra (high)` is
 `gpt-6-astra-high`). `config/publication.yml` may list `model_slugs` entries that pin a slug
 for a model ID and keep `previous_slugs` as aliases. The build fails on duplicate slugs in an

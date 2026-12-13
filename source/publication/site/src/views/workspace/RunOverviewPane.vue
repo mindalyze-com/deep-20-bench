@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { editionRoute } from "@/lib/route-location";
+import { comparisonRoute, editionRoute, modelRoute } from "@/lib/route-location";
 import { computed, onMounted, ref, watch } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 
@@ -13,7 +13,7 @@ import RankBadge from "@/components/RankBadge.vue";
 import ReasoningEffort from "@/components/ReasoningEffort.vue";
 import RunModelsSection from "@/components/run/RunModelsSection.vue";
 import RunHistorySwitcher from "@/components/run/RunHistorySwitcher.vue";
-import { getLeaderboard, getSubject, peekLeaderboard } from "@/lib/api";
+import { getLeaderboard, getSubject, modelSlug, peekLeaderboard } from "@/lib/api";
 import { readChartTheme } from "@/lib/chart-theme";
 import {
   contractExampleRoute,
@@ -52,25 +52,15 @@ const leaderboardRow = computed(() =>
 const evaluatedCount = computed(
   () => leaderboard.value.filter((row) => row.status === "evaluated").length,
 );
+const summarySlug = computed(() => run.value ? modelSlug(run.value.model_id) : null);
 const runDeck = computed(() => {
   const current = run.value;
-  const row = leaderboardRow.value;
-  if (current === null) return "";
-  const trialSummary =
-    `${current.terminal_trials} scored rounds: ${subjects.value.length} subjects, ` +
-    `${current.iterations} rounds each.`;
-  if (row?.rank === null || row?.rank === undefined) {
-    return `This Twenty Questions AI benchmark run has ${trialSummary}`;
-  }
-  const missed = current.model_failed === 0
-    ? "It solved every round."
-    : `It failed ${current.model_failed} of ${current.terminal_trials} rounds.`;
-  return (
-    `In this Twenty Questions AI benchmark, ${current.model_name} ranks ${row.rank} of ` +
-    `${evaluatedCount.value} with a question score of ${number(current.question_score)}: ` +
-    `the average number of questions per round, where lower is better. ${missed} ` +
-    `The run has ${trialSummary}`
-  );
+  if (!current) return "";
+  const outcome = current.model_failed === 0
+    ? "All solved."
+    : `${current.model_failed} failed.`;
+  return `${current.terminal_trials} scored rounds across ${subjects.value.length} subjects, ` +
+    `${current.iterations} rounds each. ${outcome}`;
 });
 
 watch(
@@ -188,12 +178,9 @@ const roleGuide = runRoleOrder.map((role) => ({
   <article v-if="run" class="run-overview-pane pane-scroll">
     <header class="run-workspace-hero workspace-detail-boundary">
       <div>
-        <p class="eyebrow">Official run</p>
+        <p class="eyebrow">Official run · <PublicationTime :value="run.completed_at" date-only /></p>
         <h1><ModelName :name="run.model_name" /></h1>
-        <RunHistorySwitcher v-if="document" class="mobile-run-history" :run="run" :edition-id="document.edition_id" />
-        <p class="run-deck">
-          {{ runDeck }} Choose a subject to see its rounds.
-        </p>
+        <p class="run-deck">{{ runDeck }}</p>
         <p v-if="leaderboardRow" class="run-search-facts">
           <span v-if="leaderboardRow.rank !== null">
             <span aria-hidden="true">Rank </span><RankBadge :rank="leaderboardRow.rank" v-bind="rankPresentation(leaderboardRow, leaderboard)" /> of {{ evaluatedCount }}
@@ -201,6 +188,12 @@ const roleGuide = runRoleOrder.map((role) => ({
           <span>{{ leaderboardRow.model.provider }}</span>
           <ReasoningEffort :effort="leaderboardRow.model.reasoning_effort" compact />
         </p>
+        <nav v-if="document" class="run-links" aria-label="Explore this run">
+          <RouterLink v-if="summarySlug" class="mobile-summary" :to="modelRoute(summarySlug, document.edition_id)">Model summary</RouterLink>
+          <RouterLink :to="comparisonRoute([run.execution_id], document.edition_id)">Compare this run</RouterLink>
+          <a href="#run-details">Cost and timing ↓</a>
+        </nav>
+        <RunHistorySwitcher v-if="document" class="mobile-run-history" :run="run" :edition-id="document.edition_id" />
       </div>
       <QuestionScore
         class="run-primary-score"
@@ -213,17 +206,10 @@ const roleGuide = runRoleOrder.map((role) => ({
       />
     </header>
 
-    <MetricGrid
-      class="workspace-metrics workspace-detail-boundary"
-      :items="summaryMetrics"
-      label="Run summary"
-      :max-columns="4"
-    />
-
     <section class="mobile-subjects" aria-labelledby="mobile-subjects-title">
       <header>
-        <p class="eyebrow">Drill down</p>
-        <h2 id="mobile-subjects-title">Subjects.</h2>
+        <h2 id="mobile-subjects-title">Subjects</h2>
+        <span>Choose one to read its rounds</span>
       </header>
       <RouterLink
         v-for="(subject, index) in subjects"
@@ -242,6 +228,14 @@ const roleGuide = runRoleOrder.map((role) => ({
         <span aria-hidden="true">→</span>
       </RouterLink>
     </section>
+
+    <MetricGrid
+      id="run-details" tabindex="-1"
+      class="workspace-metrics workspace-detail-boundary"
+      :items="summaryMetrics"
+      label="Run summary"
+      :max-columns="4"
+    />
 
     <div class="run-overview-grid workspace-detail-boundary">
       <div class="run-overview-stack">
@@ -587,6 +581,18 @@ const roleGuide = runRoleOrder.map((role) => ({
   font-weight: var(--font-weight-semibold);
 }
 
+.run-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: center;
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-small);
+  color: var(--blue-ink);
+}
+
+.run-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.run-links .mobile-summary, .run-links a[href="#run-details"] { display: none; }
 .mobile-run-history,
 .mobile-subjects {
   display: none;
@@ -617,8 +623,8 @@ const roleGuide = runRoleOrder.map((role) => ({
   }
 
   .run-workspace-hero {
-    gap: 1rem;
-    padding: 0.35rem 0 1.35rem;
+    gap: 0.8rem;
+    padding: 0.35rem 0 0.8rem;
   }
 
   .run-workspace-hero h1 {
@@ -634,9 +640,12 @@ const roleGuide = runRoleOrder.map((role) => ({
   }
 
   .run-primary-score {
-    padding: 1rem 1.15rem;
+    padding: 0.75rem 1rem;
   }
 
+  .run-search-facts { margin-top: 0.5rem; }
+  .run-links { justify-content: space-between; gap: 0 0.6rem; font-size: var(--text-caption); }
+  .run-links .mobile-summary, .run-links a[href="#run-details"] { display: inline-flex; }
   .workspace-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -666,18 +675,26 @@ const roleGuide = runRoleOrder.map((role) => ({
 
   .mobile-run-history {
     display: block;
-    margin-block: 1rem;
+    margin-block: 0;
   }
 
   .mobile-subjects header {
-    padding: 1.3rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    color: var(--text-secondary);
+    font-size: var(--text-caption);
     border-bottom: var(--rule-default);
   }
 
   .mobile-subjects h2 {
     margin: 0;
+    color: var(--ink);
     font-family: var(--font-display);
-    font-size: 2.5rem;
+    font-size: 1.65rem;
     font-weight: var(--font-weight-medium);
   }
 
@@ -686,8 +703,8 @@ const roleGuide = runRoleOrder.map((role) => ({
     grid-template-columns: 1.7rem minmax(0, 1fr) auto auto;
     gap: 0.7rem;
     align-items: center;
-    min-height: 58px;
-    padding: 0.75rem 1rem;
+    min-height: 52px;
+    padding: 0.6rem 1rem;
     border-bottom: var(--rule-subtle);
     text-decoration: none;
   }

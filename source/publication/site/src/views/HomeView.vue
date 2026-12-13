@@ -31,7 +31,7 @@ import {
   percent,
 } from "@/lib/format";
 import { setRouteContext, useActiveRouteContext } from "@/lib/route-context";
-import { modelSummaryRoute } from "@/lib/route-location";
+import { modelSummaryRoute, runRoute } from "@/lib/route-location";
 import {
   leaderboardScoreDot,
   questionScoreChartSummary,
@@ -156,7 +156,7 @@ const intervalWidthLabel = (row: LeaderboardRow): string => {
   );
 };
 const openRun = (row: LeaderboardRow): void => {
-  if (row.execution_id !== null) void router.push(modelSummaryRoute(row.model.model_id, row.execution_id));
+  if (row.execution_id !== null) void router.push(runRoute(row.execution_id));
 };
 const scoreDots = computed<ScoreDot[]>(() =>
   evaluated.value.map((row) => leaderboardScoreDot(row)),
@@ -187,6 +187,14 @@ const scoreDots = computed<ScoreDot[]>(() =>
             <div class="hero-actions">
               <RouterLink class="button button-primary" :to="editionRoute('results')">
                 Explore results →
+              </RouterLink>
+              <RouterLink
+                v-if="winnerRows[0]"
+                class="button button-secondary"
+                :to="runRoute(winnerRows[0].execution_id)"
+                :aria-label="`Explore a run by ${winnerRows[0].model.display_name}`"
+              >
+                Explore a run →
               </RouterLink>
             </div>
           </div>
@@ -412,6 +420,7 @@ const scoreDots = computed<ScoreDot[]>(() =>
                         :to="modelSummaryRoute(row.model.model_id, row.execution_id)"
                         :name="row.model.display_name"
                         :meta="`${row.model.model_id} · ${row.model.provider}`"
+                        :execution-id="row.execution_id"
                         :date="row.completed_at"
                       />
                       <strong v-else>{{ row.model.display_name }}</strong>
@@ -455,6 +464,7 @@ const scoreDots = computed<ScoreDot[]>(() =>
                 :rank-note="rankPresentation(row, evaluated).note"
                 :name="row.model.display_name"
                 :provider="row.model.provider"
+                :execution-id="row.execution_id"
                 :date="row.completed_at"
                 :to="row.execution_id === null ? null : modelSummaryRoute(row.model.model_id, row.execution_id)"
                 :metrics="[
@@ -607,9 +617,13 @@ const scoreDots = computed<ScoreDot[]>(() =>
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: clamp(1.2rem, 3vw, 2.5rem);
+  gap: 0.75rem;
   align-items: center;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
+}
+
+.hero-actions .button-secondary {
+  color: var(--text-inverse);
 }
 
 .home-hero-inner > :deep(.round-example) {
@@ -1010,8 +1024,8 @@ dd {
   .home-hero-inner {
     grid-template-areas:
       "copy"
-      "details"
-      "round";
+      "round"
+      "details";
   }
 
   .home-hero-inner > :deep(.round-example) {
@@ -1031,21 +1045,26 @@ dd {
 
 @media (max-width: 620px) {
   .home-hero {
-    padding-block: 2.25rem;
+    padding-block: 1.75rem;
   }
 
   .home-hero-inner {
-    gap: 2.25rem;
+    gap: 1.5rem;
   }
 
   .hero-copy h1 {
-    font-size: clamp(2.85rem, 13vw, 3.8rem);
+    font-size: clamp(2.45rem, 11vw, 3.6rem);
+    text-wrap: balance;
   }
 
-  .hero-actions {
-    align-items: flex-start;
-    flex-direction: column;
+  .hero-copy { padding-top: 0; }
+
+  .hero-actions .button {
+    flex: 1 0 auto;
+    padding-inline: 0.5rem;
   }
+
+  .hero-lead { margin-top: 1rem; }
 
   .hero-discussions {
     align-items: flex-start;

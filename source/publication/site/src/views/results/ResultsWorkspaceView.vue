@@ -223,15 +223,31 @@ const copy = computed(() => {
     white-space: nowrap;
   }
 
+  .results-workspace-header {
+    padding-inline: 0.5rem;
+  }
+
   .results-workspace-header :deep(.results-nav) {
+    justify-content: space-evenly;
     width: 100%;
   }
 
   .results-workspace-header :deep(.results-nav a) {
     min-width: 44px;
-    padding: 0.65rem 0.7rem;
+    padding: 0.65rem clamp(0.2rem, 1vw, 0.7rem);
     justify-content: center;
     font-size: var(--results-nav-font-size);
+  }
+}
+
+@media (max-width: 374px) {
+  .results-workspace-header :deep(.results-nav) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .results-workspace-header :deep(.results-nav a.active) {
+    background: var(--result-accent-soft);
   }
 }
 </style>

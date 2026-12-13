@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { modelSlug } from "@/lib/api";
-import { editionRoute, modelRoute } from "@/lib/route-location";
+import { editionsIndex, modelSlug } from "@/lib/api";
+import { editionRoute, modelRoute, runRoute } from "@/lib/route-location";
 import { computed, nextTick, onActivated, onMounted, ref } from "vue";
 
 import { setRouteContext } from "@/lib/route-context";
@@ -294,10 +294,13 @@ const newsEntries = [
   },
 ] as const;
 
-// News describes a model, so it links the stable model page rather than a replaceable run.
+// Some published reports appear before the model joins the leaderboard.
 const newsModelRoute = (modelId: string, editionId: string) => {
   const slug = modelSlug(modelId, editionId);
-  return slug === null ? editionRoute("results", { editionId }) : modelRoute(slug, editionId);
+  if (slug !== null) return modelRoute(slug, editionId);
+  const run = editionsIndex.value?.editions.find(edition => edition.edition_id === editionId)
+    ?.runs.find(item => item.model_id === modelId && item.classification === "official");
+  return run ? runRoute(run.execution_id) : editionRoute("results", { editionId });
 };
 
 const newsBatchSize = 4;
@@ -418,7 +421,10 @@ onActivated(applyRouteContext);
             Questions with the kids. Patrick then designed and built the benchmark.
           </p>
         </div>
-        <a class="hero-jump" href="#news">Latest news ↓</a>
+        <nav class="hero-jump section-links" aria-label="About Deep20Bench">
+          <a href="#news">Latest news ↓</a>
+          <a href="#research">Related research ↓</a>
+        </nav>
       </div>
     </section>
 
@@ -655,6 +661,7 @@ onActivated(applyRouteContext);
 
 .hero-jump {
   align-self: end;
+  margin-left: 1rem;
   color: var(--acid);
   font-size: var(--text-small);
   font-weight: var(--font-weight-bold);
@@ -917,9 +924,9 @@ details.news-group > .news-entry {
     grid-template-columns: 1fr;
   }
 
-  .hero-jump {
-    margin-top: 3rem;
-  }
+  .story-hero { padding-block: 2rem; min-height: 0; }
+  .story-hero-inner { min-height: 0; }
+  .hero-jump { margin: 1rem 0 0; }
 
   .news-entry {
     grid-template-columns: 1fr;

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import type { EpisodeDocument, SubjectDocument } from "../../src/lib/types";
+import type { EditionsDocument, EpisodeDocument, SubjectDocument } from "../../src/lib/types";
 import { docsRoot, expectMinimumSize, expectNoViewportOverflow, staticPaths, waitForPublication } from "./support/publication";
 
 interface OfficialRunReference {
@@ -12,10 +12,6 @@ interface OfficialRunReference {
 
 interface ManifestFixture {
   official_runs: OfficialRunReference[];
-}
-
-interface EditionsFixture {
-  editions: Array<{ edition_id: string; models: Array<{ model_id: string; slug: string }> }>;
 }
 
 interface ModelFixture {
@@ -36,7 +32,7 @@ interface RunFixture {
 const staticBase = "http://127.0.0.1:4174/";
 const editionsIndex = JSON.parse(
   readFileSync(path.join(docsRoot, "data", "editions.json"), "utf8"),
-) as EditionsFixture;
+) as EditionsDocument;
 const modelDocuments = editionsIndex.editions.flatMap((edition) => edition.models.map((model) => ({
   editionId: edition.edition_id,
   document: JSON.parse(readFileSync(path.join(
@@ -143,9 +139,12 @@ test(
       await expect(news.locator(".news-entry")).toHaveCount(22);
       await expect(entries).toHaveCount(4);
       await expect(entries.first()).toContainText("GPT-6.2 Sol (high) averages 14.67 questions");
+      const edition = editionsIndex.editions.find(item => item.edition_id === "1.1")!;
+      const latest = edition.models.find(item => item.model_id === "M-0041");
+      const report = edition.runs.find(item => item.model_id === "M-0041" && item.classification === "official")!;
       await expect(entries.first().getByRole("link", { name: "View model results" })).toHaveAttribute(
         "href",
-        "/editions/1.1/models/gpt-6-2-sol-high/",
+        latest ? `/editions/1.1/models/${latest.slug}/` : `/runs/${report.execution_id}/`,
       );
       await expect(archive).toHaveText("Older updates (18)");
       await expectMinimumSize(archive, 44);
@@ -398,7 +397,7 @@ test(
       await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
       for (const replaced of document.superseded_runs) {
         await page.goto(new URL(`runs/${replaced.execution_id}/`, staticBase).href);
-        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://deep20bench.com/editions/${editionId}/models/${document.slug}/`);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://deep20bench.com/runs/${replaced.execution_id}/`);
         await expect(page.getByRole("heading", { level: 1 }))
           .toContainText(document.result.model.display_name.replace(/ \([^)]*\)$/, ""));
       }

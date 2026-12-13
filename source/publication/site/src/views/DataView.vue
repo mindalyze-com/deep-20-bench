@@ -53,21 +53,21 @@ const downloadSize = (path: string): string | null => {
           </div>
           <div class="lede data-lede">
             <p>
-              Deep20Bench publishes all the data behind its leaderboard, not only the averages:
-              runs, rounds, transcripts, evidence, outcomes, cost, and timing. Project-authored
-              data may be reused under <a :href="dataLicenseResource.href">CC BY 4.0</a> with
-              attribution; third-party evidence excerpts are not covered.
+              Download the leaderboard as CSV or get the full runs, transcripts, evidence,
+              costs and timing as JSON. You can reuse project data under
+              <a :href="dataLicenseResource.href">CC BY 4.0</a> with attribution.
+              This license excludes third-party evidence excerpts.
             </p>
-            <ul aria-label="What the public data supports">
-              <li>Trace each published result.</li>
-              <li>Reproduce the official summaries.</li>
-              <li>Build your own evaluations.</li>
-            </ul>
+            <nav class="section-links" aria-label="Public data">
+              <a href="#downloads">Downloads ↓</a>
+              <a href="#fields">Field guide ↓</a>
+              <a href="#release">Release ↓</a>
+            </nav>
           </div>
         </div>
       </section>
 
-      <section class="content-section flow-stage" aria-labelledby="download-title">
+      <section id="downloads" class="content-section flow-stage" aria-labelledby="download-title">
         <div class="content-inner">
           <header class="section-heading">
             <div>
@@ -135,7 +135,7 @@ const downloadSize = (path: string): string | null => {
             edition 1.1 results are only in the v10 files above.</p>
         </div>
       </section>
-      <section class="content-section flow-stage" aria-labelledby="field-guide-title">
+      <section id="fields" class="content-section flow-stage" aria-labelledby="field-guide-title">
         <div class="content-inner">
           <header class="section-heading">
             <div>
@@ -197,7 +197,7 @@ const downloadSize = (path: string): string | null => {
         </div>
       </section>
 
-      <section class="content-section flow-stage" aria-labelledby="release-title">
+      <section id="release" class="content-section flow-stage" aria-labelledby="release-title">
         <div class="content-inner">
           <header class="section-heading">
             <div>
@@ -344,16 +344,8 @@ const downloadSize = (path: string): string | null => {
   margin: 0;
 }
 
-.data-lede ul {
-  display: grid;
-  gap: 0.45rem;
-  margin: 1.1rem 0 0;
-  padding: 1rem 0 0 1.1rem;
-  border-top: 1px solid rgb(255 255 255 / 20%);
-  color: var(--text-inverse);
-  font-size: var(--text-small);
-  font-weight: var(--font-weight-semibold);
-}
+.page-hero { padding-block: clamp(2rem, 4vw, 4rem); }
+.page-hero h1 { max-width: 16ch; font-size: clamp(2.4rem, 6vw, 5rem); }
 
 .flow-step {
   display: flex;

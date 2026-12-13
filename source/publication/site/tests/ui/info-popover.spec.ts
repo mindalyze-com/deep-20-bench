@@ -31,7 +31,7 @@ test("shared explanations stay anchored across all result views and run scores",
   for (const route of ["results/", "results/cost/", "results/time/", "results/reliability/", "results/efficiency/", "results/compare/", runPath]) {
     await page.goto(route);
     await waitForPublication(page);
-    if (route === "results/compare/") await page.getByLabel("Add model", { exact: true }).selectOption({ index: 1 });
+    if (route === "results/compare/") await page.getByLabel("Add run", { exact: true }).selectOption({ index: 1 });
     // Allow the app's initial document scroll restoration to settle before
     // Playwright scrolls off-screen explanation buttons into view.
     await page.waitForTimeout(250);
@@ -110,7 +110,7 @@ test("long metric explanations keep their close control visible while the text s
   await page.setViewportSize({ width: 320, height: 480 });
   await page.goto("results/compare/");
   await waitForPublication(page);
-  await page.getByLabel("Add model", { exact: true }).selectOption({ index: 1 });
+  await page.getByLabel("Add run", { exact: true }).selectOption({ index: 1 });
   await page.waitForTimeout(250);
   const trigger = page.getByRole("button", { name: "About metrics", exact: true });
   await trigger.click();

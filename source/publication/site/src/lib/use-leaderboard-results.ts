@@ -3,7 +3,7 @@ import { useRouter } from "vue-router";
 
 import { getLeaderboard, peekLeaderboard } from "./api";
 import { useRunSelection } from "./run-selection";
-import { modelSummaryRoute } from "./route-location";
+import { runRoute } from "./route-location";
 import type { LeaderboardRow } from "./types";
 import { usePublicationLoad } from "./use-publication-load";
 
@@ -28,7 +28,7 @@ export const useLeaderboardResults = (): LeaderboardResults => {
     data.value = await getLeaderboard();
   }, undefined, initial !== null);
   const openRun = (row: LeaderboardRow): void => {
-    if (row.execution_id !== null) void router.push(modelSummaryRoute(row.model.model_id, row.execution_id));
+    if (row.execution_id !== null) void router.push(runRoute(row.execution_id));
   };
   return { leaderboard, allRows, latestRows, loading, error, openRun };
 };

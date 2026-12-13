@@ -9,6 +9,7 @@ import {
   contractExampleRoute,
   firstBreachedTrial,
 } from "@/lib/contract-example";
+import { episodeRoute } from "@/lib/route-location";
 import { contractPercent } from "@/lib/format";
 import {
   useRunWorkspace,
@@ -18,6 +19,7 @@ import {
 const { run } = useRunWorkspace();
 const { document, subject } = useSubjectWorkspace();
 
+const firstRound = computed(() => document.value?.trials.find(trial => trial.status !== "infrastructure_failure"));
 const exampleTo = computed(() => {
   const currentRun = run.value;
   const currentSubject = subject.value;
@@ -95,7 +97,7 @@ const facts = computed<MetricGridItem[]>(() => {
         class="subject-facts"
         :items="facts"
         label="Subject summary"
-        :max-columns="4"
+        :max-columns="3"
         density="compact"
       />
 
@@ -107,10 +109,13 @@ const facts = computed<MetricGridItem[]>(() => {
       />
 
       <aside class="episode-prompt">
-        <span aria-hidden="true">↖</span>
         <div>
-          <strong>Choose a round.</strong>
-          <p>Open it to see the transcript, format errors, and usage.</p>
+          <strong>Read a round</strong>
+          <p>Follow the questions, guesses and evidence for {{ subject.display_name }}.</p>
+          <RouterLink v-if="firstRound" class="button button-primary"
+            :to="episodeRoute(run.execution_id, subject.target_id, firstRound.trial_id)">
+            Open round {{ firstRound.trial_number }} →
+          </RouterLink>
         </div>
       </aside>
     </div>
@@ -210,10 +215,7 @@ const facts = computed<MetricGridItem[]>(() => {
   align-items: start;
 }
 
-.episode-prompt > span {
-  color: var(--blue);
-  font-size: 1.4rem;
-}
+.episode-prompt .button { margin-top: 1rem; }
 
 .episode-prompt strong {
   font-size: 0.8rem;

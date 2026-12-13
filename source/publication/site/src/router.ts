@@ -345,7 +345,10 @@ export const createPublicationRouter = (history: RouterHistory): Router => {
       pendingEditionPath = null;
     }
     if (failure) return;
-    if (!["edition-unavailable", "publication-unavailable", "not-found"].includes(String(to.name))) {
+    if (["edition-unavailable", "publication-unavailable", "not-found"].includes(String(to.name))) {
+      // An invalid deep link has no edition. Avoid showing a previous-edition warning.
+      if (editionsIndex.value) selectedEditionId.value = editionsIndex.value.default_edition_id;
+    } else {
       selectedEditionId.value = editionForRoute(to);
     }
     applyPageMetadata(

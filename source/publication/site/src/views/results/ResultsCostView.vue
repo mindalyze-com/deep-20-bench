@@ -376,6 +376,7 @@ const { sortedRows: sortedEntries, toggleSort, ariaSort } = useTableSort(runEntr
             :rank="index + 1"
             :name="run.model_name"
             :provider="providerFor(run.model_id)"
+            :execution-id="run.execution_id"
             :date="run.completed_at"
             :to="modelSummaryRoute(run.model_id, run.execution_id)"
             :metrics="mobileCostMetrics(run)"

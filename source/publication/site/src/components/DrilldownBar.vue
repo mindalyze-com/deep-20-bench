@@ -65,7 +65,7 @@ const mobileCrumbs = computed(() => crumbs.value.slice(-2));
         </template>
       </nav>
       <div class="drilldown-actions">
-        <RunHistoryPicker v-if="executionId && runDocument" :run="runDocument.run" :edition-id="runDocument.edition_id" />
+        <RunHistoryPicker v-if="executionId && runDocument" :class="{ 'overview-picker': route.name === 'run' }" :run="runDocument.run" :edition-id="runDocument.edition_id" />
         <div
           v-if="routeContext.previous || routeContext.next"
           class="sibling-controls"
@@ -79,7 +79,6 @@ const mobileCrumbs = computed(() => crumbs.value.slice(-2));
           >
             <span aria-hidden="true">←</span><span>{{ routeContext.previous.label }}</span>
           </RouterLink>
-          <span v-else aria-hidden="true"></span>
           <RouterLink
             v-if="routeContext.next"
             :to="routeContext.next.to"
@@ -98,4 +97,10 @@ const mobileCrumbs = computed(() => crumbs.value.slice(-2));
 .comparison-return { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 0; min-height: 44px; color: var(--blue-ink); font-size: var(--text-small); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .comparison-return:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .drilldown-actions { display: flex; align-items: center; justify-content: end; gap: 0.7rem; }
+@media (max-width: 760px) {
+  .drilldown-actions { gap: 0.35rem; }
+  .drilldown-actions .overview-picker { display: none; }
+  .comparison-return { white-space: normal; line-height: 1.2; }
+  .drilldown-inner:has(.run-history-picker:not(.overview-picker)) .drilldown-mobile-crumbs > span { display: none; }
+}
 </style>

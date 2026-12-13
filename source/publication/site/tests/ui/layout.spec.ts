@@ -59,7 +59,7 @@ test("every page template uses the shared type system", { tag: ["@layout", "@des
             node.nodeType === Node.TEXT_NODE &&
             node.textContent?.trim() !== "",
         );
-        if (!hasOwnText) return [];
+        if (!hasOwnText || !element.isConnected) return [];
         const style = window.getComputedStyle(element);
         const family = style.fontFamily.toLowerCase();
         if (
@@ -105,17 +105,11 @@ test("data page keeps download, exploration, and reuse in one ordered flow", { t
     "Deep20Bench 1.0 dataset.",
   );
   await expect(page.locator(".data-lede")).toContainText(
-    "Deep20Bench publishes all the data behind its leaderboard",
+    "Download the leaderboard as CSV",
   );
-  await expect(
-    page
-      .getByRole("list", { name: "What the public data supports" })
-      .getByRole("listitem"),
-  ).toHaveText([
-    "Trace each published result.",
-    "Reproduce the official summaries.",
-    "Build your own evaluations.",
-  ]);
+  await expect(page.getByRole("navigation", { name: "Public data", exact: true }).getByRole("link"))
+    .toHaveText(["Downloads ↓", "Field guide ↓", "Release ↓"]);
+  await expect(page.locator(".data-lede a").first()).toHaveText("CC BY 4.0");
   await expect(page.locator(".flow-step")).toHaveText([
     "01 Choose a format",
     "02 Explore the file",
@@ -787,7 +781,7 @@ test("result tables use the available width before collapsing to cards", { tag: 
   await waitForPublication(page);
   await expect(page.locator(".results-table-wrap")).toBeHidden();
   await expect(page.locator(".mobile-result-list")).toBeVisible();
-  await expect(page.locator(".mobile-result-list > a").first()).toBeInViewport();
+  await expect(page.locator(".mobile-result-list .run-table-action").first()).toBeInViewport();
 });
 
 test("result hints stay inside their chart headings", { tag: ["@layout", "@both"] }, async ({

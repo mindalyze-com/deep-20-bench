@@ -33,7 +33,7 @@ import {
 } from "@/lib/format";
 import { usePageRouteContext } from "@/lib/route-context";
 import { hasScoreTies, rankPresentation } from "@/lib/rank-presentation";
-import { editionRoute, modelSummaryRoute } from "@/lib/route-location";
+import { editionRoute, modelSummaryRoute, runRoute } from "@/lib/route-location";
 import {
   leaderboardScoreDot,
   questionScoreChartSummary,
@@ -121,7 +121,7 @@ const scoreDots = computed<ScoreDot[]>(() =>
 );
 
 const openRun = (row: LeaderboardRow): void => {
-  if (row.execution_id !== null) void router.push(modelSummaryRoute(row.model.model_id, row.execution_id));
+  if (row.execution_id !== null) void router.push(runRoute(row.execution_id));
 };
 const scoreHistory = computed(() => resultHistory(rows.value, row => ({
   x: row.question_score,
@@ -196,7 +196,8 @@ const { loading, error } = usePublicationLoad(async () => {
                       v-if="row.execution_id !== null"
                       :to="modelSummaryRoute(row.model.model_id, row.execution_id)"
                       :name="row.model.display_name"
-                      :meta="`${row.model.provider}${row.is_latest === false ? ' · Earlier run' : ''}`"
+                      :meta="`${row.model.provider}${row.is_latest === false ? ' · Unranked' : ''}`"
+                      :execution-id="row.execution_id"
                       :date="row.completed_at"
                     />
                     <strong v-else>{{ row.model.display_name }}</strong>
@@ -254,6 +255,7 @@ const { loading, error } = usePublicationLoad(async () => {
               :rank-note="rankPresentation(row, rows).note"
               :name="row.model.display_name"
               :provider="row.model.provider"
+              :execution-id="row.execution_id"
               :date="row.completed_at"
               :to="row.execution_id === null ? null : modelSummaryRoute(row.model.model_id, row.execution_id)"
               :metrics="[
@@ -283,6 +285,7 @@ const { loading, error } = usePublicationLoad(async () => {
         </section>
 
         <section
+          id="score-chart" tabindex="-1"
           class="panel result-chart-panel comparison-panel"
           aria-labelledby="overview-chart-title"
         >

@@ -238,18 +238,18 @@
 }
 
 .sibling-controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   align-items: center;
   gap: 0.4rem;
 }
 
 .sibling-controls a {
   display: inline-flex;
+  min-width: 44px;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0.35rem 0.55rem;
   border: var(--rule-default);
   background: var(--surface-raised);
@@ -332,6 +332,8 @@
     right: 0;
     display: grid;
     width: min(17rem, calc(100vw - 2 * var(--gutter)));
+    max-height: calc(100dvh - var(--header-height) - 1rem);
+    overflow-y: auto;
     gap: 0;
     padding: 0.35rem;
     border: var(--rule-inverse);
@@ -434,7 +436,9 @@
   }
 
   .drilldown-mobile-crumbs a {
-    display: inline-flex;
+    display: block;
+    line-height: var(--control-min-size);
+    text-overflow: ellipsis;
     gap: 0.35rem;
     align-items: center;
     min-height: var(--control-min-size);

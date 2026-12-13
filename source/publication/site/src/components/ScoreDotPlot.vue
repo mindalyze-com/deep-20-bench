@@ -101,7 +101,8 @@ const formatModelAxisLabel = (
   stacked: boolean,
 ): string => {
   if (!stacked) return `{model|${label}}{score|${display}}`;
-  const modelName = splitModelName(label);
+  // The tooltip and accessible link retain the date. Keep the reasoning level on its own line.
+  const modelName = splitModelName(label.split(" · ")[0]!);
   const parts: ModelAxisLabel = {
     name: modelName.displayName,
     effort: modelName.reasoningEffort,
