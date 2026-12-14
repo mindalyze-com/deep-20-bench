@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from html import unescape
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -13,6 +14,7 @@ from deep20_publication.cli import (
     _application_build_document,
     _edition_route_manifest,
     _publication_build_time,
+    _run_rank_changes,
     _static_route_manifest,
     _write_public_data,
     read_publication_config,
@@ -106,12 +108,49 @@ def test_sitemap_dates_follow_published_content_not_build_time() -> None:
         for edition_id, bundle in bundles.items()
     }
     for entry in _published_routes().routes:
-        if entry.execution_id is not None:
+        if entry.kind == "run":
+            assert entry.execution_id is not None
+            assert completed[entry.execution_id] <= entry.last_modified <= newest[entry.edition_id]
+        elif entry.execution_id is not None:
             assert entry.last_modified == completed[entry.execution_id]
         elif entry.canonical_route == "about":
             assert entry.last_modified == max(newest.values())
         else:
             assert entry.last_modified == newest[entry.edition_id]
+
+
+def test_only_changed_ranks_advance_run_dates() -> None:
+    document = split_publication(_published_dataset()).leaderboard
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+    first, second, third = (
+        row.model_copy(update={"completed_at": start + timedelta(days=day)})
+        for row, day in zip(document.leaderboard[:3], (1, 0, 2), strict=True)
+    )
+    assert first.execution_id and second.execution_id and third.execution_id
+    assert first.rank == 1 and second.rank == 2 and third.rank == 3
+    dates = _run_rank_changes(document.model_copy(update={
+        "leaderboard": (first, second, third), "runs": (third, first, second),
+    }))
+    assert dates == {
+        first.execution_id: start + timedelta(days=1),
+        second.execution_id: start + timedelta(days=1),
+        third.execution_id: start + timedelta(days=2),
+    }
+
+
+def test_round_descriptions_match_the_recorded_outcome_and_count() -> None:
+    for edition in ("1.0", "1.1"):
+        bundle = split_publication(_published_dataset(edition))
+        descriptions = {
+            (entry.execution_id, entry.target_id, entry.trial_id): entry.description
+            for entry in _static_route_manifest(bundle).routes if entry.kind == "episode"
+        }
+        for doc in bundle.episodes:
+            episode = doc.episode
+            text = descriptions[doc.execution_id, doc.target_id, doc.trial_id]
+            outcome = "identified" if episode.success else "did not identify"
+            assert f"{outcome} {episode.subject_name} " in text
+            assert f" {episode.counted_questions} counted question" in text
 
 
 def test_edition_titles_and_descriptions_stay_short() -> None:
@@ -442,7 +481,7 @@ def test_every_generated_page_is_free_of_crawler_restrictions() -> None:
         ), path
 
 
-def test_all_sitemap_pages_have_unique_metadata_and_a_static_referrer() -> None:
+def test_all_sitemap_pages_have_unique_metadata_and_are_reachable_from_home() -> None:
     manifest = _published_routes()
     sitemap_routes = tuple(
         entry for entry in manifest.routes if entry.sitemap_included
@@ -458,10 +497,22 @@ def test_all_sitemap_pages_have_unique_metadata_and_a_static_referrer() -> None:
     titles: list[str] = []
     descriptions: list[str] = []
     canonicals: list[str] = []
-    referrers: dict[str, set[str]] = {}
+    canonicals_by_path = {entry.route: entry.canonical_route for entry in manifest.routes}
+    links: dict[str, set[str]] = {}
     for route, html in html_by_route.items():
-        for href in re.findall(r'\bhref="([^"]+)"', html):
-            referrers.setdefault(href, set()).add(route)
+        links[route] = {
+            canonicals_by_path[path]
+            for path in re.findall(r'<a\b[^>]*\bhref="/([^"?#]*?)/?(?=["?#])', html)
+            if path in canonicals_by_path
+        }
+    pending = [canonicals_by_path[""]]
+    seen: set[str] = set()
+    while pending:
+        current = pending.pop()
+        if current not in seen:
+            seen.add(current)
+            pending.extend(links[current] - seen)
+    assert seen == html_by_route.keys()
 
     for entry in sitemap_routes:
         html = html_by_route[entry.route]
@@ -476,14 +527,12 @@ def test_all_sitemap_pages_have_unique_metadata_and_a_static_referrer() -> None:
         descriptions.append(description.group(1))
         canonicals.append(canonical.group(1))
         expected_url = CANONICAL_URL if entry.route == "" else f"{CANONICAL_URL}{entry.route}/"
-        expected_hrefs = {
-            "/" if candidate.route == "" else f"/{candidate.route}/"
-            for candidate in manifest.routes if candidate.canonical_route == entry.canonical_route
-        }
+        assert unescape(description.group(1)) == entry.description
+        for tag in ('property="og:description"', 'name="twitter:description"'):
+            assert f'<meta {tag} content="{description.group(1)}"' in html
         assert canonical.group(1) == expected_url
         assert 'name="robots"' not in html
         assert 'id="route-content"' in html
-        assert any(referrers.get(href, set()) - {entry.route} for href in expected_hrefs)
 
     assert len(titles) == len(set(titles)) == len(sitemap_routes)
     assert len(descriptions) == len(set(descriptions)) == len(sitemap_routes)

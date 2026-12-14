@@ -417,6 +417,21 @@ export interface LeaderboardDocument {
   edition_id: string;
   leaderboard: LeaderboardRow[];
   runs?: LeaderboardRow[];
+  subject_scores?: PublicSubjectScore[];
+}
+
+export interface PublicSubjectScore {
+  target_id: string;
+  display_name: string;
+  average_questions: string;
+  round_count: number;
+  successful: number;
+  shortest_solved: {
+    execution_id: string;
+    trial_id: string;
+    model_name: string;
+    counted_questions: number;
+  } | null;
 }
 
 export interface PublicRepeatAverage {

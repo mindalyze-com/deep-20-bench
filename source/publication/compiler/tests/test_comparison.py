@@ -74,6 +74,7 @@ def test_comparison_rejects_incomplete_and_duplicate_results() -> None:
 def test_dated_runs_of_same_model_keep_separate_scores_and_transcripts() -> None:
     """Two dates remain two observations, with one current leaderboard result."""
     from datetime import timedelta
+
     from deep20_publication.models import LeaderboardRow
 
     dataset = PublishedDataset.model_validate_json(
@@ -97,6 +98,8 @@ def test_dated_runs_of_same_model_keep_separate_scores_and_transcripts() -> None
         'run_results': (row, old_row),
     })
     bundle = split_publication(selected)
+    assert len(bundle.leaderboard.subject_scores) == len(current.subjects)
+    assert all(item.round_count == current.iterations for item in bundle.leaderboard.subject_scores)
     comparison = build_comparison(bundle)
     assert comparison.schema_version == 2
     assert [item.result.execution_id for item in comparison.models] == [current.execution_id, earlier.execution_id]

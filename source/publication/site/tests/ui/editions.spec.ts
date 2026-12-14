@@ -370,13 +370,13 @@ test("a slow edition switch keeps the selector consistent with the displayed dat
   try {
     await switchEdition(page, "1.1");
     await expect(page.getByRole("status").filter({ hasText: "Loading edition 1.1" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("AI leaderboard 1.0");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Twenty Questions LLM leaderboard 1.0");
     await expect(page.locator(".edition-links [aria-current]")).toHaveText(/v1\.0\s*Previous/);
     await expect(page.locator(".edition-trigger")).toContainText("v1.0");
     await page.locator(".edition-trigger").click();
     await expect(page.locator(".edition-links a").first()).toHaveAttribute("aria-disabled", "true");
     await page.locator(".edition-links a").first().dispatchEvent("click");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("AI leaderboard 1.0");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Twenty Questions LLM leaderboard 1.0");
   } finally { release(); }
   await expect(page).toHaveURL(/editions\/1.1\/results\/$/);
   await expect(page.locator(".ranking-table tbody tr")).not.toHaveCount(0);

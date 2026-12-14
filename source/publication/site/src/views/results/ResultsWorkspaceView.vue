@@ -56,7 +56,7 @@ const copy = computed(() => {
       };
     default:
       return {
-        title: "AI leaderboard",
+        title: "Twenty Questions LLM leaderboard",
         tone: "score",
       };
   }
@@ -203,6 +203,11 @@ const copy = computed(() => {
 .results-workspace-body :deep(.results-view > .content-section) {
   padding-block: clamp(1.25rem, 2vw, 2rem);
   padding-top: 0.75rem;
+}
+
+@media (min-width: 761px) and (max-width: 930px) {
+  .results-workspace-header-inner { gap: 0.5rem; }
+  .results-workspace-header :deep(.results-nav a) { padding-inline: 0.55rem; }
 }
 
 @media (max-width: 760px) {

@@ -56,8 +56,14 @@ layout overrides. Titles use the same font size as the result tabs, with a small
 badge. Titles and result tabs share one row on desktop and tablets, without wrapping.
 Phones omit the visible title instead of adding another row; the page heading stays available to screen
 readers, and the result tabs remain visible below the site header.
-The score view, "AI leaderboard", shows a compact summary followed by the ranked table or
-mobile cards. The score chart follows the rankings, with its explanations in a compact header.
+The score view, "Twenty Questions LLM leaderboard", summarizes the leading question score
+and explains a tie when the confidence interval decides first place. A compact summary
+precedes the ranked table or mobile cards. Reports for models outside the leaderboard
+have ordinary links under "Other dated runs". The score chart follows the rankings.
+The subject table below the chart compares the latest ranked runs in the selected edition.
+It shows average scores with penalties, counts of solved rounds and a link to an example
+with the fewest counted questions among solved rounds. Switching to all dates keeps the
+same subject comparison. A link beside the ranking rules jumps directly to this table.
 The first screen shows model results on desktop and phones. Scores, confidence intervals,
 sorting, and model links keep their existing meaning.
 The selector shares the dark header row on desktop, tablets, and phones. Phones show the
@@ -505,9 +511,11 @@ page, each edition's model list and model pages, every selected official run URL
 summary URL, and every episode transcript URL. Aliases are excluded. The route manifest
 determines the count, so a cohort change cannot leave the sitemap contract or its tests tied to
 an old model count. Every listed page uses unique metadata, a self-referencing canonical URL,
-and the time its published content last changed: run, subject, and episode pages use their run's
-completion time; edition pages use the newest run completion in that edition; the shared About
-page uses the newest across all editions. A rebuild without new runs therefore keeps every
+and a content modification time. Subject and round pages use their run's completion time.
+A run page also accounts for changes to its displayed rank, including removal of the rank
+when a newer run replaces it. Edition pages and Dataset markup use the latest published run
+completion in that edition. The shared About page uses the newest across all editions.
+A rebuild without new runs therefore keeps every
 `lastmod` unchanged. Edition page titles attach the edition to the brand
 (`... | Deep20Bench 1.1`) to stay short in search results, and descriptions end with the
 edition (`... Edition 1.1.`) so snippets start with the content. Titles, headings, and
@@ -515,7 +523,8 @@ descriptions use both search terms, "AI benchmark" and "LLM": the homepage title
 `A Twenty Questions AI Benchmark for LLMs`, and other pages say "AI benchmark" or "AI model"
 unless "LLM" is the more precise word. Run pages are titled
 `<model> Run, <date> | Deep20Bench 1.1`, distinct from the model page; two same-day runs of
-one model use the execution ID instead of the date. All pages omit crawler
+one model use the execution ID instead of the date. Round descriptions state whether the model
+identified the subject and how many questions counted. All pages omit crawler
 directives and permit crawling and indexing, including episode transcripts, aliases, the generated 404 page, and local draft
 previews. Route manifests reject indexing exclusions. The `/story/` alias stays outside the
 sitemap.

@@ -117,6 +117,42 @@ def _keys(value: JsonValue) -> set[str]:
     return set()
 
 
+def test_subject_scores_use_each_ranked_round_and_link_a_shortest_solution() -> None:
+    for edition in ("1.0", "1.1"):
+        root = REPOSITORY / "docs/data/editions" / edition
+        dataset = PublishedDataset.model_validate_json((root / "deep20bench-v10.json").read_text())
+        ranked = {row.execution_id for row in dataset.leaderboard if row.rank is not None}
+        scores = split_publication(dataset).leaderboard.subject_scores
+        assert {score.target_id for score in scores} == set(dataset.active_cohort.target_ids)
+        assert list(scores) == sorted(scores, key=lambda score: score.average_questions, reverse=True)
+        for score in scores:
+            trials = {
+                (run.execution_id, trial.trial_id): trial
+                for run in dataset.official_runs if run.execution_id in ranked
+                for subject in run.subjects if subject.target_id == score.target_id
+                for trial in subject.trials
+            }
+            assert score.round_count == len(trials) == len(ranked) * dataset.active_cohort.iterations
+            penalty = dataset.active_cohort.max_questions + dataset.score_policy.failure_penalty_offset
+            expected = sum(
+                trial.counted_questions if trial.status == "success" else penalty
+                for trial in trials.values()
+            )
+            assert score.average_questions == Decimal(expected) / len(trials)
+            solved = [trial for trial in trials.values() if trial.status == "success"]
+            assert score.successful == len(solved)
+            example = score.shortest_solved
+            if solved:
+                assert example is not None
+                source = trials[example.execution_id, example.trial_id]
+                assert source in solved
+                assert example.counted_questions == source.counted_questions == min(
+                    trial.counted_questions for trial in solved
+                )
+            else:
+                assert example is None
+
+
 def test_split_documents_reconstruct_the_complete_public_dataset() -> None:
     dataset = _dataset()
     bundle = split_publication(dataset)

@@ -339,8 +339,13 @@ Delayed route scroll restoration stops when the visitor has already moved the pa
 scrolling can reveal and load charts without being reset by a later restoration attempt.
 
 The generated pages have route-specific titles, descriptions, social metadata, canonical URLs,
-and content modification times in `sitemap.xml`: a page's run completion time, or the newest
-run completion for edition pages, so rebuilds without new runs keep `lastmod` stable. Every page includes `og:site_name`
+and content modification times in `sitemap.xml`. Round descriptions use the recorded outcome
+and counted questions. Round and subject pages use their run completion time. Run pages use
+the last change to their rank, including loss of rank when superseded, or their completion
+time if unranked throughout. The compiler reconstructs these dates with the same ranking
+function and applies simultaneous completions together. Edition pages and Dataset markup
+use the newest published run completion in that edition, including unranked reports.
+Rebuilding unchanged results keeps these dates stable. Every page includes `og:site_name`
 from the configured site title. The homepage includes separate Dataset and WebSite JSON-LD
 nodes, using the configured site identity and canonical URL, `https://deep20bench.com/`.
 The Dataset node identifies its CC BY 4.0 license using the same canonical license URL as the
@@ -508,6 +513,14 @@ The static Results area has six views:
 /results/efficiency/  normalized ideal-distance ranking and cost-quality trade-off
 /results/compare/     selected models, absolute metrics, subjects, and expandable rounds
 ```
+
+The score page links to published runs without a model summary under "Other dated runs".
+Its subject table uses the additive `subject_scores` field in the split leaderboard document.
+For each subject, the compiler averages the recorded penalized scores of all rounds from
+the latest ranked run per model. The number of rounds per model is fixed within an edition.
+Earlier and unranked runs stay outside the averages even in history mode. The example links
+to a solved round with the fewest counted questions, using execution ID then round number
+to resolve ties. If no model solved the subject, the table omits that link.
 
 Every model uses the same 95% confidence level. The Stability view therefore ranks by
 confidence-interval width, not by confidence level. It subtracts the lower bound from the upper

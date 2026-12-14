@@ -2219,7 +2219,7 @@ def test_result_metric_charts_use_tree_shaken_echarts() -> None:
     assert "lineStyle: { color: theme.gridLine, width: 1 }" in score_dot_plot
     assert "color: theme.ink" in score_dot_plot
     assert "confidenceBandColor" in score_dot_plot
-    assert "stroke, lineWidth: 2.6" in score_dot_plot
+    assert "stroke, lineWidth: index === 0 ? 2.6 : 1.6" in score_dot_plot
     for linked_axis_chart in (component, stacked_costs, score_dot_plot):
         assert "triggerEvent: true" in linked_axis_chart
         assert 'parameters.componentType === "yAxis"' in linked_axis_chart

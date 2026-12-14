@@ -11,7 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
-from itertools import repeat
+from itertools import groupby, repeat
 from pathlib import Path
 from typing import Annotated
 
@@ -19,7 +19,7 @@ import typer
 from pydantic import JsonValue
 
 from .comparison import build_comparison
-from .compiler import compile_publication, superseded_qualified_runs
+from .compiler import _rank, compile_publication, superseded_qualified_runs
 from .draft import load_draft, render_draft
 from .edition_registry import EditionRegistry
 from .integrity import (
@@ -45,6 +45,7 @@ from .models import (
     EpisodeActionTurn,
     GuesserViolationDisclosure,
     GuesserViolationSnapshot,
+    LeaderboardRow,
     LoadedEpisode,
     LoadedRun,
     PublicationAppBuildDocument,
@@ -53,7 +54,9 @@ from .models import (
     PublicationDownload,
     PublicationDownloadPath,
     PublicationEditionsDocument,
+    PublicationLeaderboardDocument,
     PublicationManifestDocument,
+    PublicEpisodeDetail,
     PublicRejectedOutput,
     PublishedDataset,
     QualifiedEligibility,
@@ -109,10 +112,10 @@ _EDITORIAL_PAGES = (
     ),
     _EditorialPage(
         route="results",
-        browser_title="AI Model Leaderboard: LLM Benchmark Results | Deep20Bench",
+        browser_title="Twenty Questions LLM Leaderboard | Deep20Bench",
         description=(
-            "Compare official Twenty Questions AI benchmark scores for LLMs: outcomes, "
-            "costs, runtime, and stability across rounds."
+            "Compare LLMs playing Twenty Questions by question score, cost and time. "
+            "See which subjects took the most questions and read example rounds."
         ),
     ),
     _EditorialPage(
@@ -186,6 +189,20 @@ _EDITORIAL_ALIASES: dict[str, str] = {"story": "about"}
 def _round_label(trial_id: str) -> str:
     """Return the public round label for a validated `trial-NNN` identifier."""
     return f"Round {int(trial_id.removeprefix('trial-'))}"
+
+
+def _round_description(
+    episode: PublicEpisodeDetail, model: str, trial_id: str, run_label: str,
+) -> str:
+    outcome = "identified" if episode.success else "did not identify"
+    count = episode.counted_questions
+    unit = "question" if count == 1 else "questions"
+    return (
+        f"{model} {outcome} {episode.subject_name} "
+        f"{'in' if episode.success else 'after'} {count} counted {unit}. "
+        f"Read the questions and answers from {_round_label(trial_id).lower()}. "
+        f"Run completed {run_label}."
+    )
 
 
 @app.callback()
@@ -579,6 +596,32 @@ def _content_modified(bundle: PublicationDataBundle) -> datetime:
     )
 
 
+def _run_rank_changes(document: PublicationLeaderboardDocument) -> dict[str, datetime]:
+    """Replay edition standings to date rank changes, including loss of a current rank."""
+    eligible = {row.model.model_id for row in document.leaderboard}
+    # Apply simultaneous completions together, so transient ranks never affect lastmod.
+    history = sorted(
+        ((row.completed_at, row) for row in document.runs
+         if row.completed_at is not None and row.model.model_id in eligible),
+        key=lambda event: event[0],
+    )
+    latest: dict[str, LeaderboardRow] = {}
+    previous: dict[str, int] = {}
+    changed: dict[str, datetime] = {}
+    for completed_at, events in groupby(history, key=lambda event: event[0]):
+        for _, row in events:
+            latest[row.model.model_id] = row.model_copy(update={"is_latest": True})
+        current = {
+            row.execution_id: row.rank for row in _rank(tuple(latest.values()))
+            if row.execution_id is not None and row.rank is not None
+        }
+        for execution_id in previous.keys() | current.keys():
+            if previous.get(execution_id) != current.get(execution_id):
+                changed[execution_id] = completed_at
+        previous = current
+    return changed
+
+
 def _model_routes(
     bundle: PublicationDataBundle, pages: EditionModelPages,
 ) -> tuple[StaticRouteEntry, ...]:
@@ -695,6 +738,7 @@ def _static_route_manifest(
     run_dates = Counter(
         (document.run.model_name, document.run.completed_at.date()) for document in bundle.runs
     )
+    rank_changes = _run_rank_changes(bundle.leaderboard)
     runs: list[StaticRouteEntry] = []
     run_labels: dict[str, str] = {}
     for run_document in bundle.runs:
@@ -731,7 +775,7 @@ def _static_route_manifest(
                     f"{score} question score across {run.terminal_trials} rounds with "
                     f"{success} success. Run completed {run_label}."
                 ),
-                last_modified=run.completed_at,
+                last_modified=rank_changes.get(run.execution_id, run.completed_at),
                 execution_id=run.execution_id,
             )
         )
@@ -792,12 +836,11 @@ def _static_route_manifest(
                 f"{episode_document.episode.subject_name} - "
                 f"{_round_label(episode_document.trial_id)}, {run_labels[episode_document.execution_id]} | Deep20Bench"
             ),
-            description=(
-                "Questions, final answers, and Oracle evidence for "
-                f"{runs_by_execution[episode_document.execution_id].run.model_name} finding "
-                f"{episode_document.episode.subject_name} in "
-                f"{_round_label(episode_document.trial_id).lower()}. "
-                f"Run completed {run_labels[episode_document.execution_id]}."
+            description=_round_description(
+                episode_document.episode,
+                runs_by_execution[episode_document.execution_id].run.model_name,
+                episode_document.trial_id,
+                run_labels[episode_document.execution_id],
             ),
             last_modified=runs_by_execution[episode_document.execution_id].run.completed_at,
             execution_id=episode_document.execution_id,

@@ -28,10 +28,28 @@ describe("page structured data", () => {
     const crumbs = at(dataPage, 1);
 
     expect(dataDataset).toEqual(homeDataset);
+    expect(dataDataset.dateModified).toBe(manifest.provenance.latest_completed_at);
     expect(dataDataset["@id"]).toBe(`${canonicalBase}editions/${manifest.edition_id}/#dataset`);
     expect(dataDataset.url).toBe(`${canonicalBase}editions/${manifest.edition_id}/data/`);
     expect(String(dataDataset.description)).not.toContain("prototype");
     expect(crumbs["@type"]).toBe("BreadcrumbList");
+  });
+
+  test("does not invent a dataset update on an empty build", () => {
+    const empty = { ...manifest, provenance: { ...manifest.provenance, latest_completed_at: null } };
+    const data = pageStructuredData({
+      kind: "data", manifest: empty, leaderboard: { ...leaderboard, leaderboard: [], runs: [] },
+    }, canonicalBase);
+    expect(at(data, 0)).not.toHaveProperty("dateModified");
+  });
+
+  test("a later unranked report is still a dataset change", () => {
+    const completed = "2026-09-15T00:00:00Z";
+    const runs = [{ ...at(leaderboard.leaderboard, 0), completed_at: completed, rank: null }];
+    const data = pageStructuredData({
+      kind: "home", manifest, leaderboard: { ...leaderboard, runs },
+    }, canonicalBase);
+    expect(at(data, 0).dateModified).toBe(completed);
   });
 
   test("links an episode to its edition, results, run, and subject", () => {

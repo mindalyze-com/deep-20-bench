@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useRunSelection } from "@/lib/run-selection";
+import { runLabel, useRunSelection } from "@/lib/run-selection";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 
@@ -14,6 +14,7 @@ import ResultHelp from "@/components/ResultHelp.vue";
 import ResultsContent from "@/components/ResultsContent.vue";
 import ScoreDotPlot from "@/components/ScoreDotPlot.vue";
 import RunHistoryChart from "@/components/RunHistoryChart.vue";
+import SubjectScoreTable from "@/components/SubjectScoreTable.vue";
 import { resultHistory } from "@/lib/run-history-chart";
 import {
   getLeaderboard,
@@ -32,7 +33,7 @@ import {
   percent,
 } from "@/lib/format";
 import { usePageRouteContext } from "@/lib/route-context";
-import { hasScoreTies, rankPresentation } from "@/lib/rank-presentation";
+import { hasScoreTies, leaderboardLead, rankPresentation } from "@/lib/rank-presentation";
 import { editionRoute, modelSummaryRoute, runRoute } from "@/lib/route-location";
 import {
   leaderboardScoreDot,
@@ -51,6 +52,12 @@ const resultData = ref(initialLeaderboard);
 const { allRuns } = useRunSelection();
 const leaderboard = computed(() => (allRuns.value ? resultData.value?.runs ?? resultData.value?.leaderboard : resultData.value?.leaderboard) ?? []);
 const manifest = ref<ManifestDocument | null>(initialManifest);
+const lead = computed(() => leaderboardLead(resultData.value?.leaderboard ?? []));
+const otherRuns = computed(() => {
+  const current = new Set(resultData.value?.leaderboard.map(row => row.model.model_id));
+  return (resultData.value?.runs ?? []).filter(row =>
+    row.execution_id !== null && !current.has(row.model.model_id));
+});
 const router = useRouter();
 const {
   averages: repeatAverages,
@@ -164,14 +171,15 @@ const { loading, error, reload } = usePublicationLoad(async () => {
 
         <section class="ranking-section" aria-labelledby="ranked-models-title">
           <header class="ranking-heading">
-            <div>
-              <h2 id="ranked-models-title">{{ allRuns ? "Dated runs" : "Ranked models" }}</h2>
-              <p>Lower question scores are better.</p>
-            </div>
+            <h2 id="ranked-models-title">{{ allRuns ? "Dated runs" : "Ranked models" }}</h2>
             <InfoPopover label="Ranking rules">
               <p>{{ questionScoreRankingRule }}</p>
               <p>The score includes failed rounds. Every subject has equal weight.</p>
             </InfoPopover>
+            <p>{{ !allRuns && lead ? lead + " " : "" }}Lower question scores are better.</p>
+            <a v-if="resultData?.subject_scores?.length" href="#subject-scores">
+              Scores by subject ↓
+            </a>
           </header>
           <ComparisonRankingTable
             class="results-table-wrap"
@@ -285,6 +293,18 @@ const { loading, error, reload } = usePublicationLoad(async () => {
           <p v-if="hasScoreTies(rows)" class="results-note score-ranking-note">{{ questionScoreRankingRule }}</p>
         </section>
 
+        <section v-if="!allRuns && otherRuns.length" class="other-runs" aria-labelledby="other-runs-title">
+          <h2 id="other-runs-title">Other dated runs</h2>
+          <p>These runs are outside the rankings for this edition.</p>
+          <ul>
+            <li v-for="row in otherRuns" :key="row.execution_id!">
+              <RouterLink :to="runRoute(row.execution_id!)">
+                {{ runLabel(row.model.display_name, row.completed_at) }}
+              </RouterLink>
+            </li>
+          </ul>
+        </section>
+
         <section
           id="score-chart" tabindex="-1"
           class="panel result-chart-panel comparison-panel"
@@ -342,10 +362,18 @@ const { loading, error, reload } = usePublicationLoad(async () => {
 
         <p class="results-note">
           The 95% CI comes from repeated rounds on this edition's subjects. It does not
-          cover other subjects, model versions, or providers. <template v-if="!allRuns">The three CI width bands split
-          the shown range into equal parts; they are not quality grades.</template>
-          <RouterLink :to="editionRoute('models')">All models, A to Z →</RouterLink>
+          cover other subjects, model versions, or providers.
+          <template v-if="!allRuns">The three color bands divide the range of CI widths into
+          equal parts. They show uncertainty in the average score.</template>
+          {{ " " }}<RouterLink :to="editionRoute('models')">All models, A to Z →</RouterLink>
         </p>
+        <SubjectScoreTable
+          v-if="manifest && resultData?.subject_scores?.length"
+          :scores="resultData.subject_scores"
+          :model-count="resultData.leaderboard.filter(row => row.rank !== null).length"
+          :failure-score="manifest.active_cohort.max_questions + manifest.score_policy.failure_penalty_offset"
+          :edition-id="manifest.edition_id"
+        />
     </ResultsContent>
   </div>
 </template>
@@ -378,14 +406,19 @@ const { loading, error, reload } = usePublicationLoad(async () => {
 }
 
 .ranking-heading {
-  display: flex;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0 1rem;
   align-items: center;
-  justify-content: space-between;
   padding: 0 0 0.9rem;
 }
 
-.ranking-heading h2 {
+.ranking-heading p { grid-column: 1 / -1; }
+.ranking-heading a { grid-area: 1 / 2; }
+.ranking-heading :deep(.info-popover) { grid-area: 1 / 3; }
+
+.ranking-heading h2,
+.other-runs h2 {
   margin: 0;
   font-size: 1.125rem;
   font-weight: var(--font-weight-semibold);
@@ -393,11 +426,33 @@ const { loading, error, reload } = usePublicationLoad(async () => {
   line-height: 1.4;
 }
 
-.ranking-heading p {
+.ranking-heading p,
+.other-runs p {
   margin: 0.25rem 0 0;
   color: var(--text-secondary);
   font-size: 0.8125rem;
   line-height: 1.5;
+}
+
+.ranking-heading a,
+.other-runs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue-ink);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-semibold);
+  text-underline-offset: 0.2em;
+}
+
+.other-runs { margin-bottom: 2rem; }
+.other-runs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  padding: 0;
+  margin: 0.25rem 0 0;
+  list-style: none;
 }
 
 .ranking-heading :deep(.info-popover) {
@@ -516,10 +571,9 @@ const { loading, error, reload } = usePublicationLoad(async () => {
   .results-summary :deep(> div) { padding: 0.7rem 0.8rem; }
   .results-summary :deep(dd) { font-size: 1.25rem; }
 
-  .ranking-heading {
-    align-items: start;
-    gap: 0.65rem;
-  }
+  .ranking-heading { grid-template-columns: 1fr auto; gap: 0 0.5rem; }
+  .ranking-heading :deep(.info-popover) { grid-area: 1 / 2; }
+  .ranking-heading a { grid-area: auto / 1 / auto / -1; justify-self: start; }
 
   .ranking-heading :deep(.info-popover-trigger) { font-size: 0.75rem; }
   .ranking-section { margin-bottom: 1.5rem; }

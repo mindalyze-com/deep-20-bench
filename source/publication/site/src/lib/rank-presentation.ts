@@ -1,4 +1,26 @@
+import { number } from "./format";
 import type { LeaderboardRow } from "./types";
+
+export const leaderboardLead = (rows: readonly LeaderboardRow[]): string => {
+  const leaders = rows.filter(row => row.rank === 1);
+  const first = leaders[0];
+  if (!first || first.question_score === null) return "";
+  const score = number(first.question_score);
+  const name = first.model.display_name;
+  if (leaders.length > 1) {
+    const names = new Intl.ListFormat("en").format(leaders.map(row => row.model.display_name));
+    return `${names} share first place with an average question score of ${score}.`;
+  }
+  const peers = rows.filter(row => row.rank !== null && row.rank > 1 &&
+    row.question_score === first.question_score);
+  if (peers.length && first.question_score_confidence_interval &&
+      peers.every(row => row.question_score_confidence_interval !== null)) {
+    const names = new Intl.ListFormat("en").format([name, ...peers.map(row => row.model.display_name)]);
+    const width = peers.length === 1 ? "narrower" : "narrowest";
+    return `${names} averaged ${score} questions per round. ${name} ranked first with the ${width} 95% confidence interval.`;
+  }
+  return `${name} ranked first with an average question score of ${score}.`;
+};
 
 export const rankPresentation = (
   row: LeaderboardRow,
