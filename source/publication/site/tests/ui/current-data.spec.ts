@@ -16,30 +16,43 @@ const { episodePath, runPath, subjectPath } = derivePublicationPaths(
   path.join(docsRoot, "data"),
 );
 
-test("narrow phone score dots leave their confidence intervals visible", {
-  tag: ["@current-data", "@mobile", "@smoke", "@editions"],
-}, async ({ page }) => {
+test("confidence intervals cross their score dots and keep both end caps visible", {
+  tag: ["@current-data", "@both", "@smoke", "@editions"],
+}, async ({ page, isMobile }) => {
   await page.route("https://**/*", (route) => route.abort());
-  await page.setViewportSize({ width: 320, height: 650 });
-  await page.goto("http://127.0.0.1:4174/editions/1.1/results/");
-  await page.getByRole("link", { name: "Score chart" }).click();
-  const plot = page.locator(".score-dot-plot-canvas--score svg");
-  await expect(plot).toBeVisible();
-  const intervals = await plot.evaluate((svg) => {
-    const markerColor = getComputedStyle(document.documentElement)
-      .getPropertyValue("--role-guesser").trim();
-    const dots = [...svg.querySelectorAll(`[fill="${markerColor}"]`)].slice(0, 2);
-    return [...svg.querySelectorAll('path[stroke-width="2.6"]')].slice(0, 2)
-      .map((line, index) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 650 });
+  for (const route of ["", "results/"]) {
+    await page.goto(`http://127.0.0.1:4174/editions/1.1/${route}`, { waitUntil: "networkidle" });
+    const plot = page.locator(".score-dot-plot-canvas--score");
+    await plot.scrollIntoViewIfNeeded();
+    const svg = plot.locator("svg");
+    await expect(svg).toBeVisible();
+    const intervals = await svg.evaluate((chart) => {
+      const markerColor = getComputedStyle(document.documentElement)
+        .getPropertyValue("--role-guesser").trim();
+      const dots = chart.querySelectorAll(`path[fill="${markerColor}"]`);
+      const lines = chart.querySelectorAll('path[stroke-width="2.6"]');
+      const caps = chart.querySelectorAll('path[stroke-width="1.6"]');
+      return [...lines].map((line, index) => {
         const interval = line.getBoundingClientRect();
-        const dot = dots[index]?.getBoundingClientRect();
-        return { width: interval.width, gap: (dot?.top ?? interval.bottom) - interval.bottom };
+        const dot = dots[index]!.getBoundingClientRect();
+        const left = caps[index * 2]!.getBoundingClientRect();
+        const right = caps[index * 2 + 1]!.getBoundingClientRect();
+        return {
+          width: interval.width,
+          offsetX: Math.abs(interval.left + interval.width / 2 - (dot.left + dot.width / 2)),
+          offsetY: Math.abs(interval.top + interval.height / 2 - (dot.top + dot.height / 2)),
+          capHeight: Math.min(left.height, right.height) - dot.height,
+        };
       });
-  });
-  expect(intervals).toHaveLength(2);
-  for (const interval of intervals) {
-    expect(interval.width).toBeGreaterThan(0);
-    expect(interval.gap).toBeGreaterThan(5);
+    });
+    expect(intervals.length).toBeGreaterThan(1);
+    for (const interval of intervals) {
+      expect(interval.width).toBeGreaterThan(0);
+      expect(interval.offsetX).toBeLessThan(1);
+      expect(interval.offsetY).toBeLessThan(1);
+      expect(interval.capHeight).toBeGreaterThan(3);
+    }
   }
 });
 

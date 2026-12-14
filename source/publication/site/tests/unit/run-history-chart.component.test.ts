@@ -48,6 +48,12 @@ test("a single earlier marker opens its exact execution and keyboard focus revea
   await nextTick();
   await wrapper.get(".history-plot").trigger("pointerleave");
   expect(wrapper.findAll(".historical.shown")).toHaveLength(1);
+  const interval = wrapper.get(".historical.shown line");
+  const point = earlier.get("circle");
+  expect(interval.attributes("y1")).toBe(point.attributes("cy"));
+  expect(interval.attributes("y2")).toBe(point.attributes("cy"));
+  const midpoint = (Number(interval.attributes("x1")) + Number(interval.attributes("x2"))) / 2;
+  expect(midpoint).toBeCloseTo(Number(point.attributes("cx")));
   expect(wrapper.get('[role="tooltip"]').text()).toContain("1 Oct 2026");
   await earlier.trigger("keydown",{key:"Enter"});
   await router.isReady();

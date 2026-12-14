@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 
 import { durationAxisLabel, niceAxis, niceDurationAxis } from "@/lib/chart-axis";
 import { dateTime, money, moneyEpisode, number } from "@/lib/format";
+import { scoreIntervalLines, scoreMarkerSize } from "@/lib/result-chart";
 import { runRoute } from "@/lib/route-location";
 import {
   groupHistoryMarkers,
@@ -66,6 +67,15 @@ const rowY = (run: HistoryChartRun): number => margins.value.top +
 const y = (run: HistoryChartRun): number => scatter.value
   ? margins.value.top + (yAxis.value.max - (run.y ?? 0)) / (yAxis.value.max - yAxis.value.min) * innerHeight.value
   : rowY(run);
+const scoreDotSize = computed(() => scoreMarkerSize(innerWidth.value));
+const latestRadius = computed(() => {
+  if (props.mode === "dot") return scoreDotSize.value / 2;
+  return scatter.value ? 10 : 7;
+});
+const valueLabelX = (run: HistoryChartRun): number =>
+  props.mode === "dot" && run.upper !== undefined
+    ? Math.max(x(run.x) + 13, x(run.upper) + 5)
+    : x(run.x) + 13;
 const axisLabel = (value: number): string => props.valueFormat === "duration" ? durationAxisLabel(value) :
   props.valueFormat === "episode-cost" ? moneyEpisode(value) : props.valueFormat === "currency" ? money(value) : number(value, 1);
 const groups = computed(() => groupHistoryMarkers(earlier.value.map(run => ({ run, x: x(run.x), y: y(run) }))));
@@ -184,7 +194,11 @@ const segmentStart = (run: HistoryChartRun, index: number): number => (run.compo
         </g>
         <g v-if="mode === 'dot'" aria-hidden="true" class="history-confidence">
           <template v-for="run in all" :key="run.executionId">
-            <line v-if="run.lower !== undefined && run.upper !== undefined" :x1="x(run.lower)" :x2="x(run.upper)" :y1="y(run)" :y2="y(run)" :class="{ historical: !run.latest, shown: hovered?.members.some(item=>item.executionId===run.executionId) }" />
+            <g v-if="run.lower !== undefined && run.upper !== undefined"
+              :class="{ historical: !run.latest, shown: hovered?.members.some(item => item.executionId === run.executionId) }">
+              <line v-for="(segment, index) in scoreIntervalLines(x(run.lower), x(run.upper), y(run), scoreDotSize)"
+                :key="index" v-bind="segment" />
+            </g>
           </template>
         </g>
         <g class="history-connections" aria-hidden="true"><polyline v-for="(path,index) in paths" :key="index" :points="path" /></g>
@@ -193,9 +207,9 @@ const segmentStart = (run: HistoryChartRun, index: number): number => (run.compo
           <text v-if="group.members.length>1" :x="group.x+10" :y="group.y-10" class="overlap-count">×{{ group.members.length }}</text>
         </g>
         <a v-for="(run,index) in latest" :key="run.executionId" :href="href(run)" class="history-point latest-point" :aria-label="description(run)" @pointerenter="show({x:x(run.x),y:y(run),members:[run]})" @focus="show({x:x(run.x),y:y(run),members:[run]})" @blur="leave" @click="openRun($event,run)">
-          <circle :cx="x(run.x)" :cy="y(run)" :r="scatter ? 10 : 7" />
+          <circle :cx="x(run.x)" :cy="y(run)" :r="latestRadius" :class="{ 'score-dot': mode === 'dot' }" />
           <text v-if="scatter" :x="x(run.x)" :y="y(run)+3.5" text-anchor="middle" class="point-number" aria-hidden="true">{{ index+1 }}</text>
-          <text v-else :x="x(run.x)+13" :y="y(run)+4" class="latest-value" aria-hidden="true">{{ run.xDisplay }}</text>
+          <text v-else :x="valueLabelX(run)" :y="y(run)+4" class="latest-value" aria-hidden="true">{{ run.xDisplay }}</text>
         </a>
       </svg>
       <div v-if="hovered" ref="tooltip" class="history-point-tooltip" :class="{ pinned }" :style="tipStyle" :role="pinned ? 'dialog' : 'tooltip'" :aria-label="pinned ? 'Choose a dated run' : undefined">
@@ -249,16 +263,19 @@ const segmentStart = (run: HistoryChartRun, index: number): number => (run.compo
 .history-grid text { font-size:11px; fill:var(--muted); }
 .history-grid .history-model-label { fill:var(--ink); font-size:12px; font-weight:600; }
 .latest-bar { fill:var(--history-accent); opacity:.75; }
-.history-confidence line { stroke:var(--history-accent); stroke-width:2; opacity:.35; }
-.history-confidence .historical { stroke-dasharray:4 3; opacity:0; }
+.history-confidence g { stroke:var(--history-accent); stroke-width:2; opacity:.45; }
+.history-confidence .historical { opacity:0; }
+.history-confidence .historical line:first-child { stroke-dasharray:4 3; }
 .history-confidence .historical.shown { opacity:.65; }
 .history-connections polyline { fill:none; stroke:var(--history-accent); stroke-width:1.5; stroke-dasharray:3 4; opacity:.5; pointer-events:none; }
 .history-point { cursor:pointer; outline:none; }
 .history-point:focus-visible circle { stroke:var(--ink); stroke-width:3; }
 .earlier-point circle { fill:var(--paper-bright); stroke:var(--history-accent); stroke-width:2; stroke-opacity:.55; }
+.history-confidence ~ .earlier-point circle { fill:transparent; }
 .earlier-point:hover circle { stroke-opacity:1; }
 .earlier-point:focus-visible circle { stroke-opacity:1; }
 .latest-point circle { fill:var(--history-accent); stroke:var(--paper-bright); stroke-width:2; }
+.latest-point .score-dot { stroke-width:1; }
 .latest-point:hover circle { stroke:var(--ink); }
 .latest-value { fill:var(--ink); font-size:12px; font-weight:650; }
 .point-number { fill:white; font-size:9px; font-weight:700; }

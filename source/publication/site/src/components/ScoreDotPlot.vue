@@ -27,7 +27,7 @@ import {
 import { niceAxis } from "@/lib/chart-axis";
 import { number } from "@/lib/format";
 import { splitModelName } from "@/lib/model-name";
-import type { ScoreDot } from "@/lib/result-chart";
+import { scoreIntervalLines, scoreMarkerSize, type ScoreDot } from "@/lib/result-chart";
 import type { PublicRepeatAverage } from "@/lib/types";
 import {
   chartAnimationEnabled,
@@ -379,11 +379,8 @@ const scoreChartOption = (width: number): EChartsOption => {
   const theme = readChartTheme();
   const axisFontSize = chartTextSize(width, 10, 11);
   const categoryFontSize = chartTextSize(width, 10, 12);
-  const markerSize = mobile ? 11 : 19;
-  const markerBorder = 3;
-  const cap = mobile ? 5 : 6;
-  // Keep short intervals clear of the dot without changing their width or position on the score axis.
-  const intervalOffset = Math.ceil((markerSize + markerBorder) / 2) + cap + 2;
+  const grid = { top: 18, right: mobile ? 18 : 76, bottom: 48, left: mobile ? 128 : 278 };
+  const markerSize = scoreMarkerSize(width - grid.left - grid.right);
   const renderConfidenceInterval: CustomSeriesRenderItem = (_parameters, api) => {
     const categoryIndex = Number(api.value(2));
     const item = props.items[categoryIndex];
@@ -391,30 +388,15 @@ const scoreChartOption = (width: number): EChartsOption => {
     if (detail === undefined) return;
     const lower = api.coord([Number(api.value(0)), categoryIndex]);
     const upper = api.coord([Number(api.value(1)), categoryIndex]);
-    const lowerX = lower[0] ?? 0;
-    const lowerY = (lower[1] ?? 0) - intervalOffset;
-    const upperX = upper[0] ?? 0;
-    const upperY = (upper[1] ?? 0) - intervalOffset;
+    const lines = scoreIntervalLines(lower[0] ?? 0, upper[0] ?? 0, lower[1] ?? 0, markerSize);
     const stroke = confidenceBandColor(theme, detail.band);
     return {
       type: "group",
-      children: [
-        {
-          type: "line",
-          shape: { x1: lowerX, y1: lowerY, x2: upperX, y2: upperY },
-          style: { stroke, lineWidth: 2.6, opacity: 0.92 },
-        },
-        {
-          type: "line",
-          shape: { x1: lowerX, y1: lowerY - cap, x2: lowerX, y2: lowerY + cap },
-          style: { stroke, lineWidth: 2, opacity: 0.92 },
-        },
-        {
-          type: "line",
-          shape: { x1: upperX, y1: upperY - cap, x2: upperX, y2: upperY + cap },
-          style: { stroke, lineWidth: 2, opacity: 0.92 },
-        },
-      ],
+      children: lines.map((shape, index) => ({
+        type: "line" as const,
+        shape,
+        style: { stroke, lineWidth: index === 0 ? 2.6 : 1.6, opacity: 0.92 },
+      })),
     };
   };
   return {
@@ -423,7 +405,7 @@ const scoreChartOption = (width: number): EChartsOption => {
     animationEasing: "cubicOut",
     aria: {
       enabled: true,
-      description: `${scoreCollectionLabel}. Each solid blue marker is the average question score. Lower is better. The colored line above it is the 95 percent confidence interval of that average. Its color matches the CI width plot.${showRepeatAverages.value ? " Grey diamonds show the average for each round number across all subjects; darker diamonds mean several averages are equal." : ""} The horizontal axis runs from ${scoreAxis(mobile).min} to ${scoreAxis(mobile).max}. ${props.items
+      description: `${scoreCollectionLabel}. Each solid blue marker is the average question score. Lower is better. The colored line through it shows the 95 percent confidence interval for that average. Its color matches the CI width plot.${showRepeatAverages.value ? " Grey diamonds show the average for each round number across all subjects; darker diamonds mean several averages are equal." : ""} The horizontal axis runs from ${scoreAxis(mobile).min} to ${scoreAxis(mobile).max}. ${props.items
         .map(
           (item, index) => {
             const detail = confidenceDetailFor(item);
@@ -444,12 +426,7 @@ const scoreChartOption = (width: number): EChartsOption => {
         )
         .join(". ")}.`,
     },
-    grid: {
-      top: 18,
-      right: mobile ? 18 : 76,
-      bottom: 48,
-      left: mobile ? 128 : 278,
-    },
+    grid,
     tooltip: {
       ...chartTooltipStyle(theme, 11),
       trigger: "item",
@@ -622,7 +599,8 @@ const scoreChartOption = (width: number): EChartsOption => {
         itemStyle: {
           color: theme.roles.guesser,
           borderColor: theme.surface,
-          borderWidth: markerBorder,
+          borderWidth: 1,
+          opacity: 1,
         },
         label: {
           show: false,
