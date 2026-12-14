@@ -20,6 +20,7 @@
 
 ## Local commits and external actions
 
+- For now, keep automatic tests disabled for Forgejo pushes and pull requests.
 - A request to commit, publish, or push authorizes the local commit for that work. For a
   publication or push, prepare and verify the scoped changes before committing.
 - Requests limited to editing, benchmarking, testing, or building authorize those steps.

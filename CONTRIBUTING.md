@@ -14,7 +14,7 @@ uv sync --project source/publication/compiler --group dev
 npm ci --prefix source/publication/site
 ```
 
-Run the checks used in CI:
+Run these checks locally.
 
 ```bash
 uv run ruff check source/execution scripts
