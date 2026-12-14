@@ -160,9 +160,14 @@ class OpenRouterGameProvider:
                         except Exception as error:
                             if blocked := backend_error_cause(error):
                                 raise blocked from None
+                            raw_response = self.http_client.last_json
+                            if _provider_failure_code(
+                                raw_response, self.http_client.last_status_code
+                            ) == "provider_content_policy_blocked":
+                                # An HTTP-200 error envelope can resemble a malformed reply.
+                                raise
                             transport_error = is_transport_error(error)
                             malformed_response = is_malformed_response_error(error)
-                            raw_response = self.http_client.last_json
                             status_code = embedded_status_code(
                                 raw_response,
                                 self.http_client.last_status_code,

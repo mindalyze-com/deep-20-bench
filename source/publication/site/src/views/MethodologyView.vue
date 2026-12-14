@@ -22,7 +22,7 @@ usePageRouteContext({
   description:
     "How the game works, how answers are checked, and what the scores mean.",
 });
-const { loading, error } = usePublicationLoad(async () => {
+const { loading, error, reload } = usePublicationLoad(async () => {
   manifest.value = await getManifest();
 }, "Method data is unavailable.", initialManifest !== null);
 
@@ -41,7 +41,7 @@ const totalTrials = computed(() => {
 <template>
   <div id="route-content" class="page methodology-page" tabindex="-1">
     <LoadingState v-if="loading" label="Loading method" />
-    <ErrorState v-else-if="error !== null" :message="error" />
+    <ErrorState v-else-if="error !== null" :message="error" @retry="reload" />
     <template v-else-if="manifest !== null">
       <section class="page-hero site-boundary-shell">
         <div class="page-hero-inner site-boundary">

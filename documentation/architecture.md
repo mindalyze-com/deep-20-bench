@@ -300,8 +300,10 @@ evidence-acquisition strategy only; it is a new independent request, not an exac
 and not an adjudication retry.
 The OpenRouter adapters share a typed recovery policy for transport failures and explicit
 408/429/500/502/503/504/524/529 responses, including transient provider errors embedded in an
-HTTP-200 SDK failure. They honor `Retry-After`, retry empty/incomplete responses
-once, and bound a logical provider call with a hard wall-clock deadline. The Oracle adapter
+HTTP-200 SDK failure. They honor `Retry-After`. On a retried request that returns 429,
+they wait for the longer of the provider's minimum and the exponential backoff.
+They retry empty/incomplete responses once and bound a logical provider call with a hard
+wall-clock deadline. The Oracle adapter
 also retries an output-limited (`length`) response once; the game adapter fails it fast
 because an identical replay would deterministically exhaust the same output budget. Oracle,
 Reviewer, Judge, and Guess Validator services may retry invalid structured output under their
@@ -382,6 +384,8 @@ Questions, web content, excerpts, annotations, and model responses are untrusted
 - Separates fixed policy from encoded subject/question data.
 - Uses strict local structured-action validation and forbids additional fields.
 - Validates URLs, string lengths, evidence counts, and cross-field invariants.
+- Omits Pydantic default annotations from the strict OpenRouter Oracle response schema.
+  The provider schema keeps those fields required, and local validation still applies.
 - Keeps Oracle and Reviewer answers out of the blind Reviewer/Judge request projections.
 - JSON-escapes all persisted and console-rendered untrusted strings.
 - Keeps evidence, internal decisions, disagreement state, and raw provider content out of the

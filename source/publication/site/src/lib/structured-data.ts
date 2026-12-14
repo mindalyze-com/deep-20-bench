@@ -33,6 +33,11 @@ const editionDataset = (
   const cohort = manifest.active_cohort;
   const editionUrl = new URL(`editions/${editionId}/`, canonicalBase).href;
   const evaluated = leaderboard.leaderboard.filter((row) => row.status === "evaluated");
+  // The download also contains dated reports outside the current rankings.
+  const modified = (leaderboard.runs ?? []).reduce((latest, row) => {
+    const date = row.completed_at;
+    return date && (!latest || Date.parse(date) > Date.parse(latest)) ? date : latest;
+  }, manifest.provenance.latest_completed_at);
   return {
     "@context": "https://schema.org",
     "@type": "Dataset",
@@ -49,7 +54,7 @@ const editionDataset = (
       "runtimes, and every round transcript with its questions, answers, and evidence.",
     url: new URL(`editions/${editionId}/data/`, canonicalBase).href,
     creator: { "@type": "Person", name: manifest.site.creator_name },
-    dateModified: manifest.provenance.built_at,
+    ...(modified ? { dateModified: modified } : {}),
     isAccessibleForFree: true,
     license: dataLicenseResource.href,
     keywords: [

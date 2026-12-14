@@ -733,9 +733,11 @@ def test_game_adapter_retries_transport_disconnect_without_changing_request(
     assert exchange.trace.request_attempts == 2
 
 
-def test_game_adapter_retries_malformed_http_200_without_changing_visible_history(
+@pytest.mark.parametrize("policy_blocked", [False, True])
+def test_game_adapter_handles_malformed_http_200_without_changing_visible_history(
     model_config,
     monkeypatch,
+    policy_blocked: bool,
 ) -> None:
     raw_output = action_payload("Is this subject human?")
     completed = {
@@ -750,7 +752,14 @@ def test_game_adapter_retries_malformed_http_200_without_changing_visible_histor
         ],
         "usage": {"prompt_tokens": 10, "completion_tokens": 5, "cost": 0.001},
     }
-    malformed_body = '{"malformed-output-marker":'
+    error_envelope = {
+        "error": {
+            "code": 403,
+            "message": "Gemini blocked the request: SAFETY",
+            "metadata": {"error_type": "content_policy_violation"},
+        }
+    }
+    malformed_body = json.dumps(error_envelope) if policy_blocked else '{"malformed-output-marker":'
     malformed_response = httpx.Response(
         200,
         text=malformed_body,
@@ -771,7 +780,7 @@ def test_game_adapter_retries_malformed_http_200_without_changing_visible_histor
         http_client.request_attempts += 1
         http_client.last_status_code = 200
         if http_client.request_attempts == 1:
-            http_client.last_json = None
+            http_client.last_json = error_envelope if policy_blocked else None
             raise ResponseValidationError(
                 "Response validation failed",
                 malformed_response,
@@ -795,6 +804,15 @@ def test_game_adapter_retries_malformed_http_200_without_changing_visible_histor
         prompt_cache_key="guesser-config-prompt-v1",
         seed=123,
     )
+
+    if policy_blocked:
+        with pytest.raises(GameProviderError) as failure:
+            provider.complete(request)
+        assert failure.value.code == "provider_content_policy_blocked"
+        assert failure.value.details["provider_trace"]["request_attempts"] == 1
+        assert len(calls) == 1
+        assert not sleeps
+        return
 
     exchange = provider.complete(request)
 

@@ -38,7 +38,7 @@ const route = useRoute();
 const { run, subjects } = useRunWorkspace();
 const executionId = computed(() => String(route.params.executionId ?? ""));
 const targetId = computed(() => String(route.params.targetId ?? ""));
-const { document, loading, error } = useKeyedPublicationLoad({
+const { document, loading, error, reload } = useKeyedPublicationLoad({
   parameters: (): [string, string] => [executionId.value, targetId.value],
   load: getSubject,
   initial: () => peekSubject(executionId.value, targetId.value),
@@ -137,7 +137,7 @@ episodeView.preload();
     :class="{ 'has-episode': !isSubjectOverview }"
   >
     <LoadingState v-if="loading && document === null" label="Loading subject workspace" />
-    <ErrorState v-else-if="error && document === null" :message="error" />
+    <ErrorState v-else-if="error && document === null" :message="error" @retry="reload" />
 
     <template v-else-if="run && subject && profile">
       <aside class="episode-rail" aria-label="Rounds for this subject">

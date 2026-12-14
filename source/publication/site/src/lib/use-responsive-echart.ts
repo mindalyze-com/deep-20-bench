@@ -27,9 +27,12 @@ interface ResponsiveChartOptions {
 
 export interface ResponsiveChart {
   chartElement: Ref<HTMLDivElement | null>;
-  loadError: Ref<boolean>;
+  loadState: Readonly<Ref<ChartLoadState>>;
+  retry: () => void;
   refresh: () => void;
 }
+
+export type ChartLoadState = "loading" | "ready" | "error";
 
 export interface ChartValueDomain {
   minimum: number;
@@ -137,9 +140,10 @@ export const useResponsiveEChart = (
   options: ResponsiveChartOptions,
 ): ResponsiveChart => {
   const chartElement = ref<HTMLDivElement | null>(null);
-  const loadError = ref(false);
+  const loadState = ref<ChartLoadState>("loading");
   let renderer: ChartRenderer | null = null;
   let rendererLoading = false;
+  let retryRequested = false;
   let chart: EChartsType | null = null;
   let resizeObserver: ResizeObserver | null = null;
   let visibilityObserver: IntersectionObserver | null = null;
@@ -167,9 +171,16 @@ export const useResponsiveEChart = (
     chart?.dispatchAction({ type: "hideTip" });
   };
 
+  const disposeChart = (): void => {
+    if (chart === null) return;
+    window.removeEventListener("scroll", hideTooltip);
+    chart.dispose();
+    chart = null;
+  };
+
   const render = (): void => {
     const element = chartElement.value;
-    if (element === null || !active || disposed || (!visible && chart === null)) return;
+    if (element === null || loadState.value === "error" || (!visible && chart === null)) return;
     const width = element.clientWidth;
     const height = options.height.value;
     if (width < 1 || height < 1) return;
@@ -180,9 +191,11 @@ export const useResponsiveEChart = (
 
     if (chart === null) {
       if (renderer === null) {
-        if (!rendererLoading && !loadError.value) {
+        if (!rendererLoading) {
           rendererLoading = true;
-          void loadChartRenderer().then((loaded) => {
+          const pending = loadChartRenderer(retryRequested);
+          retryRequested = false;
+          void pending.then((loaded) => {
             rendererLoading = false;
             if (disposed) return;
             renderer = loaded;
@@ -190,7 +203,7 @@ export const useResponsiveEChart = (
             schedule();
           }, () => {
             rendererLoading = false;
-            if (!disposed) loadError.value = true;
+            if (!disposed) loadState.value = "error";
           });
         }
         return;
@@ -214,6 +227,7 @@ export const useResponsiveEChart = (
       if (coarsePointer()) chart.setOption({ tooltip: { triggerOn: "click" } });
       optionDirty = false;
     }
+    loadState.value = "ready";
   };
 
   const observe = (element: HTMLDivElement): void => {
@@ -247,12 +261,25 @@ export const useResponsiveEChart = (
       const element = chartElement.value;
       if (element === null || !active || disposed) return;
       observe(element);
-      render();
+      try {
+        render();
+      } catch {
+        disposeChart();
+        optionDirty = true;
+        loadState.value = "error";
+      }
     });
   };
 
   const refresh = (): void => {
     optionDirty = true;
+    schedule();
+  };
+
+  const retry = (): void => {
+    if (loadState.value !== "error") return;
+    retryRequested = true;
+    loadState.value = "loading";
     schedule();
   };
 
@@ -279,15 +306,8 @@ export const useResponsiveEChart = (
   onBeforeUnmount(() => {
     disposed = true;
     disconnect();
-    if (options.onClick !== undefined) chart?.off("click", options.onClick);
-    if (options.pointerCursor !== undefined) {
-      chart?.off("mouseover", updatePointerCursor);
-      chart?.off("mouseout", resetPointerCursor);
-    }
-    if (typeof window !== "undefined") window.removeEventListener("scroll", hideTooltip);
-    chart?.dispose();
-    chart = null;
+    disposeChart();
   });
 
-  return { chartElement, loadError, refresh };
+  return { chartElement, loadState, retry, refresh };
 };

@@ -12,7 +12,7 @@ import ChartModelKey, {
   type ChartModelKeyItem,
 } from "@/components/ChartModelKey.vue";
 import { chartValueAxis } from "@/lib/chart-axis";
-import ChartLoadNotice from "@/components/ChartLoadNotice.vue";
+import ChartFrame from "@/components/ChartFrame.vue";
 import { scatterSeriesPresentation } from "@/lib/chart-series";
 import { chartTooltipStyle, readChartTheme } from "@/lib/chart-theme";
 import {
@@ -331,7 +331,7 @@ const chartOption = (width: number): EChartsOption => {
   };
 };
 
-const { chartElement, loadError } = useLinkedEChart({
+const { chartElement, loadState, retry } = useLinkedEChart({
   height: chartHeight,
   items: () => props.items,
   option: chartOption,
@@ -349,12 +349,13 @@ void chartElement;
       <span>Lower-left is better</span>
       <span>Curves show equal ideal distance. Numbers match the table rank.</span>
     </figcaption>
-    <ChartLoadNotice v-if="loadError" />
-    <div
-      ref="chartElement"
-      class="scatter-chart-canvas efficiency-scatter-canvas"
-      :style="{ height: `${chartHeight}px` }"
-    ></div>
+    <ChartFrame :state="loadState" @retry="retry">
+      <div
+        ref="chartElement"
+        class="scatter-chart-canvas efficiency-scatter-canvas"
+        :style="{ height: `${chartHeight}px` }"
+      ></div>
+    </ChartFrame>
     <ChartModelKey
       v-if="!expanded"
       :items="modelKeyItems"

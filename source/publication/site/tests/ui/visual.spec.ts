@@ -50,11 +50,13 @@ test("leaderboard layout and score chart match the visual baseline", { tag: ["@v
     width: testInfo.project.name.startsWith("mobile") ? 390 : 1280,
     height: testInfo.project.name.startsWith("mobile") ? 2200 : 1600,
   });
-  // The charts load on demand. Wait for both plots before checking their pixels.
+  // A mobile resize can reset the scroll position before a lazy chart loads.
   for (const metric of ["score", "width"]) {
     const canvas = page.locator(`.comparison-panel .score-dot-plot-canvas--${metric}`);
-    await canvas.scrollIntoViewIfNeeded();
-    await expect(canvas.locator("svg")).toBeVisible();
+    await expect.poll(async () => {
+      await canvas.scrollIntoViewIfNeeded();
+      return canvas.locator("svg").isVisible();
+    }, { message: `Waiting for the ${metric} plot after resizing` }).toBe(true);
   }
   await expect(page.locator(".comparison-panel .score-dot-plot")).toHaveScreenshot(
     "results-question-score-ci-widths.webp",

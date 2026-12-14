@@ -261,7 +261,8 @@ test("late edition preview responses cannot replace newer settings", { tag: ["@e
   } finally { release(); }
 });
 
-test("failed edition previews keep the active edition usable", { tag: ["@editions", "@desktop"] }, async ({ page }) => {
+test("failed edition previews can be retried without changing editions", { tag: ["@editions", "@desktop"] }, async ({ page }) => {
+  await page.route("https://**/*", (route) => route.abort());
   await page.route("**/data/editions/1.0/manifest.json", route => route.fulfill({ status: 503 }));
   await page.goto(new URL("editions/1.1/", base).href);
   await page.locator(".edition-trigger").click();
@@ -269,6 +270,11 @@ test("failed edition previews keep the active edition usable", { tag: ["@edition
   await page.locator(".edition-links a").filter({ hasText: "Previous" }).hover();
   await expect(summary).toContainText("Settings could not be loaded.");
   await expect(summary.locator(".edition-facts")).toHaveCount(0);
+  await expect(page).toHaveURL(/editions\/1\.1\/$/);
+  await page.unroute("**/data/editions/1.0/manifest.json");
+  await summary.getByRole("button", { name: "Retry settings" }).click();
+  await expect(summary.locator(".edition-facts")).toBeVisible();
+  await expect(summary.locator(".edition-label")).toHaveText("Edition 1.0 settings");
   await expect(page).toHaveURL(/editions\/1\.1\/$/);
   await page.locator(".edition-links a").filter({ hasText: "Current" }).hover();
   await expect(summary).toContainText("10 subjects");
@@ -364,13 +370,13 @@ test("a slow edition switch keeps the selector consistent with the displayed dat
   try {
     await switchEdition(page, "1.1");
     await expect(page.getByRole("status").filter({ hasText: "Loading edition 1.1" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("AI leaderboard 1.0");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Twenty Questions LLM leaderboard 1.0");
     await expect(page.locator(".edition-links [aria-current]")).toHaveText(/v1\.0\s*Previous/);
     await expect(page.locator(".edition-trigger")).toContainText("v1.0");
     await page.locator(".edition-trigger").click();
     await expect(page.locator(".edition-links a").first()).toHaveAttribute("aria-disabled", "true");
     await page.locator(".edition-links a").first().dispatchEvent("click");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("AI leaderboard 1.0");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Twenty Questions LLM leaderboard 1.0");
   } finally { release(); }
   await expect(page).toHaveURL(/editions\/1.1\/results\/$/);
   await expect(page.locator(".ranking-table tbody tr")).not.toHaveCount(0);

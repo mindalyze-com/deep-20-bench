@@ -22,6 +22,8 @@ from .models import (
     PublicRun,
     PublicRunSummary,
     PublicSubject,
+    PublicSubjectExample,
+    PublicSubjectScore,
     PublicSubjectSummary,
     PublicTrialSummary,
     PublishedDataset,
@@ -116,6 +118,47 @@ def _repeat_averages(run: PublicRun) -> tuple[PublicRepeatAverage, ...]:
     return tuple(averages)
 
 
+def _subject_scores(dataset: PublishedDataset) -> tuple[PublicSubjectScore, ...]:
+    """Compare only the scored runs on this edition's current leaderboard."""
+    selected = {
+        row.execution_id for row in dataset.leaderboard
+        if row.rank is not None and row.execution_id is not None
+    }
+    if not selected:
+        return ()
+    runs = [run for run in dataset.official_runs if run.execution_id in selected]
+    scores: list[PublicSubjectScore] = []
+    for target_id in dataset.active_cohort.target_ids:
+        subjects = [
+            (run, subject) for run in runs for subject in run.subjects
+            if subject.target_id == target_id
+        ]
+        rounds = [(run, trial) for run, subject in subjects for trial in subject.trials]
+        values = [trial.penalized_questions for _, trial in rounds
+                  if trial.penalized_questions is not None]
+        if len(values) != len(selected) * dataset.active_cohort.iterations:
+            raise ValueError("subject scores require every ranked round")
+        solved = [(run, trial) for run, trial in rounds if trial.status == "success"]
+        example = None
+        if solved:
+            run, trial = min(solved, key=lambda pair: (
+                pair[1].counted_questions, pair[0].execution_id, pair[1].trial_number,
+            ))
+            example = PublicSubjectExample(
+                execution_id=run.execution_id, trial_id=trial.trial_id,
+                model_name=run.model_name, counted_questions=trial.counted_questions,
+            )
+        scores.append(PublicSubjectScore(
+            target_id=target_id,
+            display_name=subjects[0][1].display_name,
+            average_questions=sum(values, Decimal(0)) / len(values),
+            round_count=len(values),
+            successful=len(solved),
+            shortest_solved=example,
+        ))
+    return tuple(sorted(scores, key=lambda score: score.average_questions, reverse=True))
+
+
 def split_publication(dataset: PublishedDataset) -> PublicationDataBundle:
     ordered_runs = (*dataset.official_runs, *dataset.lab_runs)
     edition_id = dataset.active_cohort.edition_id
@@ -136,6 +179,7 @@ def split_publication(dataset: PublishedDataset) -> PublicationDataBundle:
             edition_id=edition_id,
             leaderboard=dataset.leaderboard,
             runs=dataset.run_results or dataset.leaderboard,
+            subject_scores=_subject_scores(dataset),
         ),
         repeat_averages=PublicationRepeatAveragesDocument(
             edition_id=edition_id,

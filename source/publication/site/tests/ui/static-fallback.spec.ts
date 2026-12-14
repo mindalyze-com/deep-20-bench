@@ -169,20 +169,20 @@ test(
       const news = page.locator("#news");
       const entries = news.locator(".news-entry:visible");
       const archive = news.locator("summary");
-      await expect(news.locator(".news-entry")).toHaveCount(22);
+      await expect(news.locator(".news-entry")).toHaveCount(27);
       await expect(entries).toHaveCount(4);
-      await expect(entries.first()).toContainText("GPT-6.2 Sol (high) averages 14.67 questions");
+      await expect(entries.first()).toContainText("GPT-6.3 Astra (high) averages 13.83 questions");
       const edition = editionsIndex.editions.find(item => item.edition_id === "1.1")!;
-      const latest = edition.models.find(item => item.model_id === "M-0041");
-      const report = edition.runs.find(item => item.model_id === "M-0041" && item.classification === "official")!;
+      const latest = edition.models.find(item => item.model_id === "M-0046");
+      const report = edition.runs.find(item => item.model_id === "M-0046" && item.classification === "official")!;
       await expect(entries.first().getByRole("link", { name: "View model results" })).toHaveAttribute(
         "href",
         latest ? `/editions/1.1/models/${latest.slug}/` : `/runs/${report.execution_id}/`,
       );
-      await expect(archive).toHaveText("Older updates (18)");
+      await expect(archive).toHaveText("Older updates (23)");
       await expectMinimumSize(archive, 44);
       await archive.click();
-      await expect(entries).toHaveCount(22);
+      await expect(entries).toHaveCount(27);
       await expect(news.getByRole("link", { name: /Read article/ })).toBeVisible();
       await expectNoViewportOverflow(page);
       await archive.click();

@@ -139,6 +139,8 @@ def test_openrouter_adapter_makes_one_search_and_schema_request() -> None:
     evidence_schema = sent["response_format"]["json_schema"]["schema"]["$defs"]["Evidence"]
     assert "format" not in evidence_schema["properties"]["source_url"]
     assert "maxLength" not in evidence_schema["properties"]["excerpt"]
+    assert evidence_schema["properties"]["kind"] == {"$ref": "#/$defs/EvidenceKind"}
+    assert "kind" in evidence_schema["required"]
     assert exchange.trace.usage.search_count == 1
     assert exchange.trace.usage.cached_input_tokens == 8
     assert exchange.trace.usage.cache_write_tokens == 2

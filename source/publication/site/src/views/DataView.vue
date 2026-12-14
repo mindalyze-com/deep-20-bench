@@ -23,7 +23,7 @@ usePageRouteContext({
   description:
     "Download the public Deep20Bench record, trace each result, and run independent analyses.",
 });
-const { loading, error } = usePublicationLoad(async () => {
+const { loading, error, reload } = usePublicationLoad(async () => {
   manifest.value = await getManifest();
 }, "Publication data is unavailable.", initialManifest !== null);
 
@@ -43,7 +43,7 @@ const downloadSize = (path: string): string | null => {
       v-if="loading"
       label="Loading data details"
     />
-    <ErrorState v-else-if="error !== null" :message="error" />
+    <ErrorState v-else-if="error !== null" :message="error" @retry="reload" />
     <template v-else-if="manifest !== null">
       <section class="page-hero site-boundary-shell">
         <div class="page-hero-inner site-boundary">

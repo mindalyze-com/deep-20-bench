@@ -7,6 +7,79 @@ import { setRouteContext } from "@/lib/route-context";
 
 const newsEntries = [
   {
+    date: "2026-12-12",
+    displayDate: "12 December 2026",
+    title: "GPT-6.3 Astra (high) averages 13.83 questions in edition 1.1.",
+    summary:
+      "It placed third of 31 models and solved all 30 rounds without a format error. " +
+      "GPT-6.2 Astra averaged 14.57 questions, and GPT-6 Astra averaged 13.67. " +
+      "One round was retried after the answering model returned an invalid response.",
+    link: {
+      type: "model",
+      editionId: "1.1",
+      modelId: "M-0046",
+    },
+  },
+  {
+    date: "2026-12-05",
+    displayDate: "5 December 2026",
+    title: "Amazon Ergo (high) averages 19.13 questions in edition 1.1.",
+    summary:
+      "Ergo placed 21st of 30 models and solved 27 of 30 rounds. " +
+      "Kimi K3.1 Pro averaged 15.90 questions and solved all 30. " +
+      "On Door handle, Ergo averaged 23.00 questions and Kimi averaged 25.00.",
+    link: {
+      type: "model",
+      editionId: "1.1",
+      modelId: "M-0045",
+    },
+  },
+  {
+    date: "2026-12-02",
+    displayDate: "2 December 2026",
+    title: "Kimi K3.1 Pro (high) averages 15.90 questions in edition 1.1.",
+    summary:
+      "Kimi placed 11th of 29 models and solved all 30 rounds without a format error. " +
+      "DeepSeek V4.1 Flash 1017 averaged 22.70 questions in the same edition. " +
+      "Kimi solved the three Door handle rounds in 22, 27 and 26 questions. DeepSeek solved one of the three. " +
+      "Nine Kimi rounds were retried after the provider rate-limited their first attempts.",
+    link: {
+      type: "model",
+      editionId: "1.1",
+      modelId: "M-0044",
+    },
+  },
+  {
+    date: "2026-11-21",
+    displayDate: "21 November 2026",
+    title: "GPT-6.2 Astra (high) averages 14.57 questions in its first Deep20Bench run.",
+    summary:
+      "GPT-6.2 Astra placed fifth of 28 models in edition 1.1 and solved all 30 rounds without a format error. " +
+      "It matched Claude Fable 5.2’s question score. Fable placed fourth because its average had less uncertainty. " +
+      "GPT-6 Astra averaged 13.67 questions. On Door handle, GPT-6.2 Astra averaged 23.67 questions, " +
+      "up from 17.67 for GPT-6 Astra. On Eyebrow, it averaged 10.67, down from 12.67.",
+    link: {
+      type: "model",
+      editionId: "1.1",
+      modelId: "M-0043",
+    },
+  },
+  {
+    date: "2026-11-20",
+    displayDate: "20 November 2026",
+    title: "Gemini 4 Neon (high) averages 13.90 questions in its first Deep20Bench run.",
+    summary:
+      "Gemini 4 Neon placed third of 27 models in edition 1.1. GPT-6 Astra and Gemini 4 Argon both averaged 13.67 questions. " +
+      "Neon solved all 30 rounds without a format error. " +
+      "It averaged 10.00 questions on Garfield, compared with 12.00 for Argon. " +
+      "Bike pump was Neon's hardest subject at 27.00 questions, compared with Argon's 22.67.",
+    link: {
+      type: "model",
+      editionId: "1.1",
+      modelId: "M-0042",
+    },
+  },
+  {
     date: "2026-11-18",
     displayDate: "18 November 2026",
     title: "GPT-6.2 Sol (high) averages 14.67 questions in its first Deep20Bench run.",

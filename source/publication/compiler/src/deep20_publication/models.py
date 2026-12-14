@@ -2422,12 +2422,29 @@ class PublicationAppBuildDocument(FrozenModel):
         return value
 
 
+class PublicSubjectExample(FrozenModel):
+    execution_id: str = Field(pattern=EXECUTION_ID_PATTERN)
+    trial_id: str = Field(pattern=TRIAL_ID_PATTERN)
+    model_name: str = Field(min_length=1)
+    counted_questions: int = Field(ge=0)
+
+
+class PublicSubjectScore(FrozenModel):
+    target_id: str = Field(pattern=TARGET_ID_PATTERN)
+    display_name: str = Field(min_length=1)
+    average_questions: Decimal = Field(ge=0)
+    round_count: int = Field(ge=1)
+    successful: int = Field(ge=0)
+    shortest_solved: PublicSubjectExample | None
+
+
 class PublicationLeaderboardDocument(FrozenModel):
     document_type: Literal["leaderboard"] = "leaderboard"
     schema_version: Literal[4] = 4
     edition_id: EditionId = "1.0"
     leaderboard: tuple[LeaderboardRow, ...]
     runs: tuple[LeaderboardRow, ...] = ()
+    subject_scores: tuple[PublicSubjectScore, ...] = ()
 
 
 class PublicRepeatAverage(FrozenModel):

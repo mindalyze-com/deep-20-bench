@@ -27,7 +27,7 @@ import { comparisonRoute, runRoute, modelSummaryRoute } from "@/lib/route-locati
 import type { LeaderboardRow } from "@/lib/types";
 import { useLeaderboardResults } from "@/lib/use-leaderboard-results";
 
-const { leaderboard, allRows, loading, error, openRun } = useLeaderboardResults();
+const { leaderboard, allRows, loading, error, reload, openRun } = useLeaderboardResults();
 const { allRuns } = useRunSelection();
 const expandedChartDialog = ref<HTMLDialogElement | null>(null);
 const expandedChartOpen = ref(false);
@@ -158,6 +158,7 @@ const efficiencyHistory = computed(() => resultHistory(
       :loading="loading"
       loading-label="Loading efficiency results"
       :error="error"
+      @retry="reload"
       :empty="ranked.length === 0"
     >
       <template #empty>

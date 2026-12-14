@@ -112,14 +112,20 @@ test("model-page entry preselects its model and comparison links open real round
 });
 
 test("unavailable runs are explained and a failed bundle request can be retried", { tag: ["@both"] }, async ({ page }) => {
+  await page.route("https://**/*", (route) => route.abort());
   await page.route("**/compare.json", route => route.fulfill({ status: 503, body: "Unavailable" }));
   const unavailableRun = "BX-20261120-B-0001-official-M9999-001";
   await page.goto(`editions/1.0/results/compare/?runs=${selected[0]!.result.execution_id},${unavailableRun}`);
   await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
   await page.unroute("**/compare.json");
+  const navigations: string[] = [];
+  page.on("framenavigated", (frame) => {
+    if (frame === page.mainFrame()) navigations.push(frame.url());
+  });
   await page.getByRole("button", { name: "Try again", exact: true }).click();
   await expect(page.locator(".compare-selections li")).toHaveCount(1);
   await expect(page.locator(".compare-notice")).toContainText(unavailableRun);
+  expect(navigations).toEqual([]);
   await expectNoViewportOverflow(page);
 });
 

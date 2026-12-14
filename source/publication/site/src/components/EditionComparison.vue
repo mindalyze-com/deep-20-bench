@@ -6,7 +6,7 @@ import type { ManifestDocument } from "@/lib/types";
 const editions = editionsIndex.value?.editions ?? [];
 const initial = editions.map(edition => peekManifest(edition.edition_id));
 const documents = ref(initial.filter((item): item is ManifestDocument => item !== null));
-const { error } = usePublicationLoad(async () => {
+const { loading, error, reload } = usePublicationLoad(async () => {
   documents.value = await Promise.all(editions.map(edition => getManifest(edition.edition_id)));
 }, "Edition definitions could not be loaded.", documents.value.length === editions.length);
 </script>
@@ -29,7 +29,11 @@ const { error } = usePublicationLoad(async () => {
           <h2>What changed in 1.1</h2>
           <p>In edition 1.0, questions get Yes, No, or Unknown. Edition 1.1 adds Rather yes and
             Rather no, so an answer can lean one way when the evidence is incomplete.</p>
-          <p v-if="error" role="alert">{{ error }}</p>
+          <p v-if="loading" role="status">Loading edition settings…</p>
+          <template v-else-if="error">
+            <p role="status">{{ error }}</p>
+            <button class="button button-secondary" type="button" @click="reload">Retry edition settings</button>
+          </template>
           <table v-else>
             <caption class="visually-hidden">Comparison of published benchmark definitions</caption>
             <thead><tr><th scope="col">Setting</th><th v-for="document in documents" :key="document.edition_id" scope="col">Edition {{ document.active_cohort.edition_label }}</th></tr></thead>

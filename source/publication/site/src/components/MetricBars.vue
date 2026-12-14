@@ -6,7 +6,7 @@ import type {
 import { computed, watch } from "vue";
 import { useRouter } from "vue-router";
 
-import ChartLoadNotice from "@/components/ChartLoadNotice.vue";
+import ChartFrame from "@/components/ChartFrame.vue";
 import { durationAxisLabel, niceAxis, niceDurationAxis } from "@/lib/chart-axis";
 import { chartTooltipStyle, readChartTheme } from "@/lib/chart-theme";
 import {
@@ -240,7 +240,7 @@ const handleChartClick = (parameters: CallbackDataParams): void => {
   if (item?.link !== undefined) void router.push(item.link);
 };
 
-const { chartElement, loadError, refresh } = useResponsiveEChart({
+const { chartElement, loadState, retry, refresh } = useResponsiveEChart({
   height: chartHeight,
   option: chartOption,
   onClick: handleChartClick,
@@ -271,12 +271,13 @@ watch(
       <span>{{ directionLabel }}</span>
       <small><i aria-hidden="true"></i>Select a model row to view its results</small>
     </figcaption>
-    <ChartLoadNotice v-if="loadError" />
-    <div
-      ref="chartElement"
-      class="metric-chart-canvas"
-      :style="{ height: `${chartHeight}px` }"
-    ></div>
+    <ChartFrame :state="loadState" @retry="retry">
+      <div
+        ref="chartElement"
+        class="metric-chart-canvas"
+        :style="{ height: `${chartHeight}px` }"
+      ></div>
+    </ChartFrame>
     <ol class="visually-hidden" aria-label="Chart data and model detail links">
       <li v-for="(item, index) in items" :key="item.label">
         {{ index + 1 }}. {{ item.label }}: {{ item.display }}.

@@ -642,9 +642,10 @@ class OpenRouterProvider:
     @classmethod
     def _make_schema_strict(cls, node: dict[str, Any]) -> None:
         # Provider structured-output implementations support a smaller JSON Schema
-        # vocabulary than Pydantic. Local Pydantic validation remains authoritative
-        # for these bounds and URI syntax after the response arrives.
+        # vocabulary than Pydantic. Defaults are annotations on required fields.
+        # Local Pydantic validation still enforces bounds and URI syntax.
         for unsupported in (
+            "default",
             "format",
             "maxItems",
             "maxLength",

@@ -5,7 +5,7 @@ import type {
 } from "echarts";
 import { computed, watch } from "vue";
 
-import ChartLoadNotice from "@/components/ChartLoadNotice.vue";
+import ChartFrame from "@/components/ChartFrame.vue";
 import { chartTooltipStyle, readChartTheme } from "@/lib/chart-theme";
 import {
   chartAnimationEnabled,
@@ -108,7 +108,7 @@ const chartOption = (): EChartsOption => {
   };
 };
 
-const { chartElement, loadError, refresh } = useResponsiveEChart({
+const { chartElement, loadState, retry, refresh } = useResponsiveEChart({
   height: chartHeight,
   option: chartOption,
 });
@@ -132,19 +132,18 @@ watch(
       <strong>Cost composition.</strong>
       <span>{{ caption }}</span>
     </figcaption>
-    <ChartLoadNotice v-if="loadError" />
     <div class="cost-donut-layout">
-      <div class="cost-donut-plot">
+      <ChartFrame class="cost-donut-plot" :state="loadState" @retry="retry">
         <div
           ref="chartElement"
           class="cost-donut-canvas"
           :style="{ height: `${chartHeight}px` }"
         ></div>
-        <div class="cost-donut-total" aria-hidden="true">
+        <div v-if="loadState === 'ready'" class="cost-donut-total" aria-hidden="true">
           <span>Full run</span>
           <strong>{{ totalDisplay }}</strong>
         </div>
-      </div>
+      </ChartFrame>
       <ol aria-label="Full-run cost by role">
         <li
           v-for="item in items"
@@ -189,11 +188,6 @@ figcaption span {
   grid-template-columns: minmax(9rem, 0.85fr) minmax(0, 1.15fr);
   gap: 1rem;
   align-items: center;
-}
-
-.cost-donut-plot {
-  position: relative;
-  min-width: 0;
 }
 
 .cost-donut-canvas {

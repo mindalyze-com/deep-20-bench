@@ -41,6 +41,7 @@ import {
 import { confidenceIntervalWidth } from "@/lib/confidence-width";
 import { hasScoreTies, rankPresentation } from "@/lib/rank-presentation";
 import { supportResource } from "@/lib/site-resources";
+import { usePublicationLoad } from "@/lib/use-publication-load";
 import { useRepeatAverages } from "@/lib/use-repeat-averages";
 import { leaderboardSortAccessors, useTableSort } from "@/lib/use-table-sort";
 import type {
@@ -51,7 +52,6 @@ import type {
 
 const manifest = ref<ManifestDocument | null>(peekManifest());
 const leaderboard = ref<LeaderboardDocument | null>(peekLeaderboard());
-const error = ref<string | null>(null);
 const router = useRouter();
 const { qualified } = useEditionContext();
 const {
@@ -76,19 +76,10 @@ const applyRouteContext = (): void => {
 
 const applyRouteContextIfActive = useActiveRouteContext(applyRouteContext);
 
-const load = async (): Promise<void> => {
-  try {
-    [manifest.value, leaderboard.value] = await Promise.all([
-      getManifest(),
-      getLeaderboard(),
-    ]);
-    applyRouteContextIfActive();
-  } catch (reason: unknown) {
-    error.value = reason instanceof Error ? reason.message : "Publication data is unavailable.";
-  }
-};
-
-if (manifest.value === null || leaderboard.value === null) void load();
+const { loading, error, reload } = usePublicationLoad(async () => {
+  [manifest.value, leaderboard.value] = await Promise.all([getManifest(), getLeaderboard()]);
+  applyRouteContextIfActive();
+}, undefined, manifest.value !== null && leaderboard.value !== null);
 
 const evaluated = computed(() =>
   (leaderboard.value?.leaderboard ?? []).filter((row) => row.status === "evaluated"),
@@ -165,8 +156,8 @@ const scoreDots = computed<ScoreDot[]>(() =>
 
 <template>
   <div id="route-content" class="page home-page" tabindex="-1">
-    <LoadingState v-if="manifest === null && error === null" label="Loading overview" />
-    <ErrorState v-else-if="error !== null" :message="error" />
+    <LoadingState v-if="loading" label="Loading overview" />
+    <ErrorState v-else-if="error !== null" :message="error" @retry="reload" />
     <template v-else-if="manifest !== null && leaderboard !== null">
       <section class="home-hero site-boundary-shell">
         <div class="hero-grid" aria-hidden="true"></div>

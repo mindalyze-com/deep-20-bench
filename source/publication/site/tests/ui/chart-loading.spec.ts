@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("https://**/*", (route) => route.abort());
+});
+
 test(
   "homepage charts render near the viewport and survive resize and cached navigation",
   { tag: ["@performance", "@desktop", "@smoke"] },
@@ -44,21 +48,53 @@ test(
 );
 
 test(
-  "failed chart downloads leave static results available",
-  { tag: ["@performance", "@both"] },
+  "slow charts show progress and a failed download can be retried in place",
+  { tag: ["@performance", "@both", "@smoke"] },
   async ({ page }) => {
     const errors: string[] = [];
+    const rendererRequests: URL[] = [];
+    let finishFirstDownload = (): void => {};
+    const firstDownload = new Promise<void>((resolve) => { finishFirstDownload = resolve; });
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/chart-registration-*.js", (route) => route.abort());
+    await page.route(/\/chart-registration-[^/]+\.js(?:\?.*)?$/, async (route) => {
+      rendererRequests.push(new URL(route.request().url()));
+      if (rendererRequests.length === 1) {
+        await firstDownload;
+        await route.abort();
+      } else {
+        await route.continue();
+      }
+    });
     await page.goto("http://127.0.0.1:4174/editions/1.0/", { waitUntil: "networkidle" });
-    const chart = page.locator(".score-dot-plot-canvas").first();
+    const frame = page.locator(".score-dot-plot-frame--score");
+    const chart = frame.locator(".score-dot-plot-canvas");
     await chart.scrollIntoViewIfNeeded();
-    await expect(page.getByRole("status").filter({ hasText: "The chart could not be loaded." }))
-      .toBeVisible();
+    await expect.poll(() => rendererRequests.length).toBe(1);
+    await expect(frame.getByRole("status")).toHaveText("Loading chart…");
+    await expect(chart.locator("svg")).toHaveCount(0);
+    finishFirstDownload();
+
+    await expect(frame.getByRole("status")).toHaveText("The chart could not be loaded.");
+    await expect(page.locator(".score-dot-plot").getByRole("button", { name: /^Retry .*chart$/ })).toHaveCount(1);
+    await expect(chart).toBeHidden();
     await expect(chart.locator("svg")).toHaveCount(0);
     await expect(page.locator(".ranking-table tbody tr").first()).toBeAttached();
     await expect(page.locator(".ranking-table tbody tr a").first())
       .toHaveAttribute("href", /\/editions\/1\.0\/models\//);
+
+    const navigations: string[] = [];
+    page.on("framenavigated", (frame) => {
+      if (frame === page.mainFrame()) navigations.push(frame.url());
+    });
+    await frame.getByRole("button", { name: "Retry question score chart" }).click();
+    await expect(chart.locator("svg text").first()).toBeVisible();
+    await expect(frame.getByRole("status")).toHaveCount(0);
+    await page.locator(".score-dot-plot-canvas--width").scrollIntoViewIfNeeded();
+    await expect(page.locator(".score-dot-plot-canvas--width svg text").first()).toBeVisible();
+    expect(rendererRequests).toHaveLength(2);
+    expect(rendererRequests[1]?.pathname).toBe(rendererRequests[0]?.pathname);
+    expect(rendererRequests[1]?.searchParams.has("retry")).toBe(true);
+    expect(navigations).toEqual([]);
     expect(errors).toEqual([]);
   },
 );

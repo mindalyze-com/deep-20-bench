@@ -377,6 +377,12 @@ def test_repository_model_catalog_has_expected_active_ids() -> None:
         "M-0038",
         "M-0039",
         "M-0040",
+        "M-0041",
+        "M-0042",
+        "M-0043",
+        "M-0044",
+        "M-0045",
+        "M-0046",
     )
 
 
@@ -858,6 +864,7 @@ def test_active_benchmark_model_routes_are_fully_pinned(
         "M-0030",
         "M-0039",
         "M-0040",
+        "M-0044",
     ],
 )
 def test_active_model_configuration_stays_out_of_guesser_visible_projection(

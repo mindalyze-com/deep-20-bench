@@ -19,7 +19,7 @@ import { modelSummaryRoute } from "@/lib/route-location";
 import { useOfficialRunData } from "@/lib/use-official-run-data";
 import { useTableSort } from "@/lib/use-table-sort";
 
-const { documents, allDocuments, latestDocuments, loading, error, providerFor, openRun } =
+const { documents, allDocuments, latestDocuments, loading, error, reload, providerFor, openRun } =
   useOfficialRunData();
 
 const { allRuns } = useRunSelection();
@@ -158,6 +158,7 @@ const benchmarkTimeHistory = computed(() => runHistory(
       :loading="loading"
       loading-label="Loading time results"
       :error="error"
+      @retry="reload"
       :empty="guesserRuns.length === 0"
     >
       <template #empty>

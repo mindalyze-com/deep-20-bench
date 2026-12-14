@@ -591,6 +591,134 @@ reason `stop` in 3.483 seconds for $0.002622. It used 801 input and 102 output
 tokens, including 64 reasoning tokens, and reported zero cache reads or writes.
 The canary did not send a provider seed.
 
+Date: 2026-11-20T10:26:14+01:00
+Gemini 4 Neon (`M-0042`) uses `google/gemini-4-neon` pinned to Google Vertex
+with high reasoning, strict JSON Schema output, and fallbacks disabled. OpenRouter
+lists seed support and standard global prices of $3 input, $15 output, $0.15 cache
+reads, and $0.0833 cache writes per million tokens. The endpoint metadata marks
+implicit caching unsupported.
+[OpenRouter endpoint metadata](https://openrouter.ai/api/v1/models/google/gemini-4-neon/endpoints)
+
+Google documents automatic implicit caching for shared prefixes of at least 4,096
+tokens. The configuration uses that threshold, the existing stable prefix, and a
+300-second observation window. Estimated write accounting uses the standard input
+price. Cache reuse, retention, and savings through OpenRouter remain unmeasured.
+[Google Cloud developer guide](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon)
+
+One edition 1.1 opening-turn request with an 8,192-token output cap returned a
+valid `ASK` with finish reason `stop` on the pinned route in 6.952 seconds. It cost
+$0.011856 and used 1,107 input and 569 output tokens, including 523 reasoning tokens.
+The prompt was below the documented cache threshold, and the reported cache reads
+and writes were both zero. The canary sent no seed. The record is in
+`private/reviews/gemini4-neon-smoke-20261120/smoke.json`.
+
+Date: 2026-11-21T11:47:52+01:00
+GPT-6.2 Astra (`M-0043`) uses `openai/gpt-6.2-astra` pinned to the standard OpenAI
+endpoint with high reasoning, strict JSON Schema output and fallbacks disabled.
+OpenRouter lists seed support, a 128,000-token completion limit and standard prices
+of $8 input, $40 output, $0.40 cache reads and $10 cache writes per million tokens.
+The registered output cap is 32,768 tokens. The endpoint metadata marks implicit
+caching unsupported.
+[OpenRouter endpoint metadata](https://openrouter.ai/api/v1/models/openai/gpt-6.2-astra/endpoints)
+
+The configuration uses best-effort automatic prefix caching with the existing stable
+prefix. OpenAI documents a 1,024-token minimum and a 30-minute default lifetime.
+The benchmark uses 30 minutes as its observation window for this route.
+[OpenAI prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+
+One edition 1.1 opening-turn request with an 8,192-token output cap returned a valid
+`ASK` with finish reason `stop` on the pinned route in 3.170 seconds. It cost $0.008928
+and used 801 input and 63 output tokens, including 25 reasoning tokens. The prompt
+was below the documented cache threshold and reported zero cache reads or writes.
+The canary sent no seed. The record is in
+`private/reviews/astra62-benchmark-20261121/smoke.json`.
+
+In the 30-game edition 1.1 run `BX-20261121-B-0003-official-M0043-001`, OpenRouter
+reported 349,091 cached input tokens across 254 of 467 Guesser calls and 41,992
+cache-write tokens. Median Guesser call latency was 3.00 seconds.
+
+Date: 2026-12-01T22:37:20+01:00
+Kimi K3.1 Pro (`M-0044`) uses `moonshotai/kimi-k3.1-pro` on Decart with high
+reasoning and a 32,768-token output cap. OpenRouter lists one active Decart endpoint
+(`decart/mxfp4`) with strict JSON Schema, seed support and a 943,718-token output
+limit. Its discounted prices per million tokens are $1.24 for input, $6.20 for
+output and $0.124 for cache reads.
+[OpenRouter endpoint metadata](https://openrouter.ai/api/v1/models/moonshotai/kimi-k3.1-pro/endpoints)
+
+Decart advertises automatic prefix caching. The benchmark uses best-effort caching
+on the existing Guesser prefix and assumes ordinary input pricing for cache writes.
+The 1,024-token minimum and five-minute window are benchmark observation settings.
+The provider threshold, retention time and realized savings are unverified.
+
+The edition 1.1 opening-turn check returned a valid `ASK` on Decart in 5.957
+seconds for $0.0026164. It used 945 input tokens and 233 output tokens, including
+187 reasoning tokens. OpenRouter reported zero cache reads and writes. The check
+used an 8,192-token output cap and omitted the seed.
+
+Across all 30 scored trials, 499 of 507 Guesser calls reported cache reads,
+totaling 476,672 input tokens. The provider reported zero cache-write tokens.
+Median Guesser call latency was 3.71 seconds.
+
+Date: 2026-12-04T22:33:12+01:00
+Amazon Ergo (`M-0045`) uses `amazon/ergo-1.0` on Amazon Bedrock with high
+reasoning and a 32,768-token output cap. OpenRouter advertises strict JSON Schema
+and a 131,072-token output limit on both Bedrock endpoints. Neither lists a
+provider seed. The route pins Amazon Bedrock with fallbacks disabled.
+[OpenRouter endpoint metadata](https://openrouter.ai/api/v1/models/amazon/ergo-1.0/endpoints)
+
+The Guesser uses best-effort automatic prefix caching without explicit checkpoints
+or padding. AWS documents automatic caching and a 1,024-token minimum and
+30-minute TTL for explicit checkpoints. These are observation settings for the
+OpenRouter configuration. Global standard prices are $1 input, $3 output,
+$0.03 cache reads, and $1.25 cache writes per million tokens. The US endpoint
+lists $1.10 input, $3.30 output, and $0.033 cache reads on OpenRouter. Actual costs
+come from provider usage.
+[AWS model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html)
+[AWS prompt caching](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html)
+
+The edition 1.1 opening-turn check returned a valid `ASK` on Bedrock in 3.741
+seconds for $0.002248. It used 847 input tokens and 467 output tokens, including
+439 reasoning tokens. OpenRouter reported zero cache reads and writes. The check
+used an 8,192-token output cap and omitted the seed.
+
+During the Ergo run, the Oracle route rejected the strict schema with its
+`default` annotation. A synthetic probe without that annotation completed a web
+search and reported 1,766 cache-read tokens and 8,028 cache-write tokens. The
+adapter now omits default annotations from the provider schema. Required fields,
+local validation, and prompt-cache namespaces stay the same. The diagnostic
+does not measure the schema change's effect on cache reuse or cost.
+
+The 30 scored rounds in `BX-20261204-B-0003-official-M0045-001` reported
+625,273 cached input tokens across 421 of 601 Guesser calls and 50,121 cache-write
+tokens. Median Guesser call latency was 3.29 seconds.
+
+Date: 2026-12-12T03:04:44+01:00
+GPT-6.3 Astra (`M-0046`) uses `openai/gpt-6.3-astra` pinned to the standard
+OpenAI route with high reasoning, strict JSON Schema output, and fallbacks disabled.
+OpenRouter lists seed support and a 128,000-token completion limit. The registered
+cap is 32,768 tokens. Standard short-context prices per million tokens are $8 input,
+$40 output, $0.40 cache reads, and $10 cache writes.
+[OpenRouter endpoint metadata](https://openrouter.ai/api/v1/models/openai/gpt-6.3-astra/endpoints)
+
+The configuration uses best-effort automatic prefix caching on the existing stable
+prompt without padding. OpenAI documents a 1,024-token prefix minimum and offers
+30-minute retention at the listed write price. The benchmark uses 30 minutes as its
+observation window. OpenRouter marks implicit caching unsupported on this endpoint.
+[OpenAI model documentation](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+[OpenAI prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+
+The edition 1.1 opening-turn check returned a valid `ASK` with finish reason `stop`
+on the pinned route in 3.598 seconds. One request cost $0.008552 and used 759 input
+and 62 output tokens, including 25 reasoning tokens. It used an 8,192-token output
+cap and sent no seed. The request was below the documented prefix minimum and
+reported zero cache reads and writes. The record is in
+`private/reviews/astra63-benchmark-20261212/smoke.json`.
+
+The 30 scored rounds in `BX-20261212-B-0003-official-M0046-001` reported
+266,139 cached input tokens across 200 of 445 Guesser calls and 39,641 cache-write
+tokens. Median Guesser call latency was 2.30 seconds. These counts cover the
+retained rounds, including the repaired round.
+
 Official configurations use `prompt_cache.policy: required` and must supply a compatible
 successful cache-probe artifact before a game manifest can be created. The probe makes two
 representative append-only requests and requires a cache creation/read, nonzero cached input

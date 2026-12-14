@@ -42,7 +42,7 @@ onMounted(() => {
 });
 onActivated(() => { active.value = true; });
 onDeactivated(() => { active.value = false; });
-const { document, loading, error } = useKeyedPublicationLoad({
+const { document, loading, error, reload } = useKeyedPublicationLoad({
   parameters: (): [string] => [active.value ? editionId.value : ""],
   clearBeforeLoad: true,
   load: getComparison,
@@ -257,7 +257,7 @@ const togglePicker = (event: Event): void => { pickerOpen.value = (event.target 
         <p class="compare-status" :class="{ 'has-message': copied }" role="status">{{ copied }}</p>
         <LoadingState v-if="loading && document === null" label="Loading comparison data" />
         <template v-else-if="error && document === null">
-          <ErrorState :message="error" />
+          <ErrorState :message="error" @retry="reload" />
         </template>
         <template v-else-if="document !== null">
           <details class="compare-model-picker" :open="pickerOpen" @toggle="togglePicker">

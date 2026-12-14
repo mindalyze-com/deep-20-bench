@@ -19,6 +19,7 @@ export interface OfficialRunData {
   leaderboard: Ref<LeaderboardRow[]>;
   loading: Readonly<Ref<boolean>>;
   error: Readonly<Ref<string | null>>;
+  reload: () => Promise<void>;
   providerFor: (modelId: string) => string;
   openRun: (run: PublicRunSummary) => void;
 }
@@ -32,7 +33,7 @@ export const useOfficialRunData = (): OfficialRunData => {
   const documents = computed(() => allDocuments.value.filter(document => allRuns.value || leaderboard.value.some(row => row.execution_id === document.run.execution_id)));
   const leaderboard = ref<LeaderboardRow[]>(initialLeaderboard?.leaderboard ?? []);
   const latestDocuments = computed(() => allDocuments.value.filter(document => leaderboard.value.some(row => row.execution_id === document.run.execution_id)));
-  const { loading, error } = usePublicationLoad(async () => {
+  const { loading, error, reload } = usePublicationLoad(async () => {
     const [runDocuments, leaderboardDocument] = await Promise.all([
       getOfficialRuns(),
       getLeaderboard(),
@@ -56,6 +57,7 @@ export const useOfficialRunData = (): OfficialRunData => {
     leaderboard,
     loading,
     error,
+    reload,
     providerFor,
     openRun,
   };

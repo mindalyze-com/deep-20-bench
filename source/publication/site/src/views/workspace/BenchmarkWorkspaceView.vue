@@ -24,7 +24,7 @@ import RunOverviewPane from "./RunOverviewPane.vue";
 
 const route = useRoute();
 const executionId = computed(() => String(route.params.executionId ?? ""));
-const { document, loading, error } = useKeyedPublicationLoad({
+const { document, loading, error, reload } = useKeyedPublicationLoad({
   parameters: (): [string] => [executionId.value],
   load: getRun,
   initial: () => peekRun(executionId.value),
@@ -82,7 +82,7 @@ subjectWorkspaceView.preload();
     tabindex="-1"
   >
     <LoadingState v-if="loading && document === null" label="Loading run workspace" />
-    <ErrorState v-else-if="error && document === null" :message="error" />
+    <ErrorState v-else-if="error && document === null" :message="error" @retry="reload" />
 
     <template v-else-if="run">
       <aside class="model-rail" aria-label="Run subjects">

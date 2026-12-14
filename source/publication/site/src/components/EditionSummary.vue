@@ -8,9 +8,10 @@ import type { CohortConfig } from "@/lib/types";
 const props = defineProps<{ editionId: string }>();
 const cohort = shallowRef<CohortConfig | null>(null);
 const failed = ref(false);
+const retries = ref(0);
 const answers = computed(() => editionAnswers(cohort.value));
 
-watch(() => props.editionId, async (editionId, _previous, onCleanup) => {
+watch([() => props.editionId, retries], async ([editionId], _previous, onCleanup) => {
   let active = true;
   onCleanup(() => { active = false; });
   cohort.value = peekManifest(editionId)?.active_cohort ?? null;
@@ -40,7 +41,10 @@ defineEmits<{ navigate: [] }>();
       <span v-for="answer in answers" :key="answer" class="answer-token" :class="`answer-token--${answer.toLowerCase()}`">{{ answerLabel(answer) }}</span>
     </div>
     </template>
-    <p v-else class="edition-summary-status" role="status">{{ failed ? 'Settings could not be loaded.' : 'Loading settings…' }}</p>
+    <div v-else class="edition-summary-status">
+      <p role="status">{{ failed ? 'Settings could not be loaded.' : 'Loading settings…' }}</p>
+      <button v-if="failed" class="edition-summary-retry" type="button" @click="retries += 1">Retry settings</button>
+    </div>
     <RouterLink class="edition-changes" :to="editionRoute('methodology', { editionId, hash: '#editions' })" @click="$emit('navigate')">
       What changed <span aria-hidden="true">→</span>
     </RouterLink>
@@ -50,6 +54,8 @@ defineEmits<{ navigate: [] }>();
 .edition-summary { margin-top: .75rem; padding: .95rem .75rem 0; border-top: var(--rule-subtle); color: var(--text-primary); }
 .edition-label { margin: 0 0 .75rem; font-size: var(--text-micro); color: var(--text-secondary); font-weight: var(--font-weight-semibold); }
 .edition-summary-status { min-height: 8rem; margin: 0; color: var(--text-secondary); font-size: var(--text-caption); }
+.edition-summary-status p { margin: 0; }
+.edition-summary-retry { min-height: 44px; padding: 0; border: 0; background: none; color: var(--blue-ink); text-decoration: underline; cursor: pointer; }
 .edition-facts { display: grid; grid-template-columns: .85fr 1.2fr 1fr; gap: .75rem; font-size: var(--text-micro); color: var(--text-secondary); line-height: 1.4; }
 .edition-facts strong { display: block; margin-bottom: .15rem; color: var(--text-primary); font-size: 1.35rem; font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; }
 .edition-answers { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; padding-block: .85rem; font-size: var(--text-micro); }

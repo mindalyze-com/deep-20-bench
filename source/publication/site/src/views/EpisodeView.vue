@@ -34,7 +34,7 @@ const episodeTabs: EpisodeTab[] = ["transcript", "reliability", "usage"];
 const executionId = computed(() => String(route.params.executionId ?? ""));
 const targetId = computed(() => String(route.params.targetId ?? ""));
 const trialId = computed(() => String(route.params.trialId ?? ""));
-const { document: episodeDocument, loading, error } = useKeyedPublicationLoad({
+const { document: episodeDocument, loading, error, reload } = useKeyedPublicationLoad({
   parameters: (): [string, string, string] => [
     executionId.value,
     targetId.value,
@@ -201,7 +201,7 @@ onActivated(() => {
 <template>
   <div class="episode-view">
     <LoadingState v-if="loading" label="Loading round" />
-    <ErrorState v-else-if="error" :message="error" />
+    <ErrorState v-else-if="error" :message="error" @retry="reload" />
 
     <template v-else-if="run && subject && trial && episode">
       <EpisodeSummary

@@ -36,8 +36,22 @@ export const leaderboardScoreDot = (
   };
 };
 
+// Scale the dots with the plotting area, keeping one size for every row.
+export const scoreMarkerSize = (plotWidth: number): number =>
+  Math.max(6, Math.min(12, Math.round(plotWidth / 24)));
+
+// Extend both caps past the dot even when the interval is narrower than the dot.
+export const scoreIntervalLines = (left: number, right: number, y: number, dotSize: number) => {
+  const cap = Math.max(6, dotSize / 2 + 2);
+  return [
+    { x1: left, y1: y, x2: right, y2: y },
+    { x1: left, y1: y - cap, x2: left, y2: y + cap },
+    { x1: right, y1: y - cap, x2: right, y2: y + cap },
+  ];
+};
+
 export const questionScoreChartSummary =
-  "Lower is better. The blue dot shows the average question score. The line above it shows the 95% confidence interval (CI). The side plot shows each CI width in three equal bands.";
+  "Lower is better. The blue dot shows the average question score. The line through it shows the 95% confidence interval (CI) for that average. The side plot shows each CI width in three equal bands.";
 
 export const questionScoreRankingRule =
   "Models rank by exact average score, then by narrower 95% confidence interval (CI). Equal scores and CI widths share a rank.";

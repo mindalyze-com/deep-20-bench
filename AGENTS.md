@@ -20,7 +20,14 @@
 
 ## Local commits and external actions
 
+- **Before handing work back to the user, you must merge it into local `main`, remove the
+  task's extra worktrees, and delete its temporary branches.** Verify all three steps.
+  The only exception is a dedicated branch the user explicitly asks to keep.
+- Publish only from verified local `main`. Never push a temporary branch directly to GitHub
+  `main`. After publishing, verify that local and remote `main` point to the same commit.
 - For now, keep automatic tests disabled for Forgejo pushes and pull requests.
+- The user uses `main` and `master` interchangeably to mean the repository's default branch.
+  Use its configured name in Git commands.
 - A request to commit, publish, or push authorizes the local commit for that work. For a
   publication or push, prepare and verify the scoped changes before committing.
 - Requests limited to editing, benchmarking, testing, or building authorize those steps.

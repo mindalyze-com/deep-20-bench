@@ -5,6 +5,7 @@ import { fileURLToPath, URL } from "node:url";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite";
 
+import { chartRendererUrl } from "./scripts/chart-renderer-url";
 import { parseRouteMetadata } from "./src/lib/route-metadata";
 
 const configuredBase = process.env.DEEP20_BASE_PATH ?? "/";
@@ -31,7 +32,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
   return {
     base,
     publicDir,
-    plugins: [vue()],
+    plugins: [vue(), chartRendererUrl(base, isSsrBuild ? "ssr" : command === "serve" ? "dev" : "build")],
     define: {
       __DEEP20_CANONICAL_URL__: JSON.stringify(canonicalUrl),
       __DEEP20_ROUTE_METADATA__: JSON.stringify(routeMetadata),

@@ -96,6 +96,19 @@ def test_retry_after_parser_accepts_seconds_and_milliseconds() -> None:
     assert parse_retry_after_ms({"retry-after": "invalid"}) is None
 
 
+@pytest.mark.parametrize(
+    ("attempt", "hint_ms", "expected_ms"),
+    [(1, 1_000, 1_000), (2, 5_000, 10_000), (5, 5_000, 60_000), (5, 80_000, 80_000)],
+)
+def test_repeated_rate_limits_honor_both_backoff_and_provider_minimum(
+    attempt: int, hint_ms: int, expected_ms: int,
+) -> None:
+    assert retry_delay_ms(
+        status_code=429, request_attempts=attempt, retry_after_ms=hint_ms,
+        elapsed_ms=0, max_elapsed_seconds=300,
+    ) == expected_ms
+
+
 @pytest.mark.parametrize("status_code", [400, 408, 429, 500, 502, 503, 504, 524, 529])
 def test_all_recoverable_statuses_are_retryable(status_code: int) -> None:
     assert retry_delay_ms(

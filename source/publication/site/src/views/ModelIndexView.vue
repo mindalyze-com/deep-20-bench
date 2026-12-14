@@ -16,7 +16,7 @@ import { useKeyedPublicationLoad } from "@/lib/use-keyed-publication-load";
 import { modelView } from "@/router";
 
 const { editionId, selectedEdition } = useEditionContext();
-const { document, loading, error } = useKeyedPublicationLoad({
+const { document, loading, error, reload } = useKeyedPublicationLoad({
   parameters: (): [string] => [editionId.value],
   load: getModelIndex,
   initial: () => peekModelIndex(editionId.value),
@@ -40,7 +40,7 @@ usePageRouteContext({
 <template>
   <div id="route-content" class="page model-index-page" tabindex="-1">
     <LoadingState v-if="loading && document === null" label="Loading models" />
-    <ErrorState v-else-if="error && document === null" :message="error" />
+    <ErrorState v-else-if="error && document === null" :message="error" @retry="reload" />
 
     <template v-else-if="document !== null">
       <section class="page-hero site-boundary-shell">

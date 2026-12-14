@@ -38,7 +38,7 @@ import { useKeyedPublicationLoad } from "@/lib/use-keyed-publication-load";
 const route = useRoute();
 const { editionId, selectedEdition } = useEditionContext();
 const slug = computed(() => String(route.params.slug ?? ""));
-const { document, loading, error } = useKeyedPublicationLoad({
+const { document, loading, error, reload } = useKeyedPublicationLoad({
   parameters: (): [string, string] => [editionId.value, slug.value],
   clearBeforeLoad: true,
   load: getModel,
@@ -190,7 +190,7 @@ watch(result, applyContext);
 <template>
   <div id="route-content" class="page model-page" tabindex="-1">
     <LoadingState v-if="loading && model === null" label="Loading model summary" />
-    <ErrorState v-else-if="error && model === null" :message="error" />
+    <ErrorState v-else-if="error && model === null" :message="error" @retry="reload" />
 
     <template v-else-if="model !== null && result !== null">
       <section class="page-hero site-boundary-shell">

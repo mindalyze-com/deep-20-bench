@@ -85,11 +85,11 @@ def retry_delay_ms(
     ):
         return None
     backoff_cap_ms = 60_000 if rate_limited else 20_000
-    delay_ms = (
-        retry_after_ms
-        if retry_after_ms is not None
-        else min(5_000 * (2 ** (request_attempts - 1)), backoff_cap_ms)
-    )
+    backoff_ms = min(5_000 * (2 ** (request_attempts - 1)), backoff_cap_ms)
+    delay_ms = backoff_ms if retry_after_ms is None else retry_after_ms
+    if rate_limited and request_attempts > 1:
+        # A short Retry-After is a minimum. Repeated 429s still need backoff.
+        delay_ms = max(delay_ms, backoff_ms)
     if jitter_ms > 0:
         delay_ms += random.randint(0, jitter_ms)
     if elapsed_ms + delay_ms > elapsed_budget_seconds * 1_000:

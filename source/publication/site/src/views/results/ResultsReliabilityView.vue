@@ -29,7 +29,7 @@ interface ReliabilityEntry {
   reliabilityRank: number | null;
 }
 
-const { leaderboard, allRows, latestRows, loading, error, openRun } = useLeaderboardResults();
+const { leaderboard, allRows, latestRows, loading, error, reload, openRun } = useLeaderboardResults();
 
 const { allRuns } = useRunSelection();
 
@@ -146,6 +146,7 @@ const stabilityHistory = computed(() => resultHistory(
       :loading="loading"
       loading-label="Loading stability results"
       :error="error"
+      @retry="reload"
       :empty="ranked.length === 0"
     >
       <template #empty>
