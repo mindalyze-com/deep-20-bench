@@ -29,7 +29,7 @@ interface ReliabilityEntry {
   reliabilityRank: number | null;
 }
 
-const { leaderboard, allRows, latestRows, loading, error, openRun } = useLeaderboardResults();
+const { leaderboard, allRows, latestRows, loading, error, reload, openRun } = useLeaderboardResults();
 
 const { allRuns } = useRunSelection();
 
@@ -146,6 +146,7 @@ const stabilityHistory = computed(() => resultHistory(
       :loading="loading"
       loading-label="Loading stability results"
       :error="error"
+      @retry="reload"
       :empty="ranked.length === 0"
     >
       <template #empty>
@@ -235,6 +236,7 @@ const stabilityHistory = computed(() => resultHistory(
                   :rank="entry.reliabilityRank"
                   :name="entry.row.model.display_name"
                   :meta="entry.row.model.provider"
+                  :execution-id="entry.row.execution_id"
                   :date="entry.row.completed_at"
                   :to="
                     entry.row.execution_id === null
@@ -264,6 +266,7 @@ const stabilityHistory = computed(() => resultHistory(
               :rank="entry.reliabilityRank ?? '-'"
               :name="entry.row.model.display_name"
               :provider="entry.row.model.provider"
+              :execution-id="entry.row.execution_id"
               :date="entry.row.completed_at"
               :to="
                 entry.row.execution_id === null

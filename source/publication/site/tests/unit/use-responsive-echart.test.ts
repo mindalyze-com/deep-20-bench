@@ -221,18 +221,43 @@ describe("responsive chart rendering", () => {
     expect(init).not.toHaveBeenCalled();
   });
 
-  it("reports a failed download without retrying on every resize", async () => {
-    loadChartRenderer.mockRejectedValue(new Error("Download failed"));
+  it("reports the download state and retries only on request", async () => {
+    loadChartRenderer.mockRejectedValueOnce(new Error("Download failed"));
     const { api } = mountChart();
+    expect(api.loadState.value).toBe("loading");
     await nextTick();
     visibility[0]?.(true);
     await flushPromises();
-    expect(api.loadError.value).toBe(true);
+    expect(api.loadState.value).toBe("error");
     api.refresh();
     width = 480;
     resize[0]?.(480);
     await flushPromises();
     expect(loadChartRenderer).toHaveBeenCalledOnce();
     expect(init).not.toHaveBeenCalled();
+
+    api.retry();
+    api.retry();
+    expect(api.loadState.value).toBe("loading");
+    await flushPromises();
+    expect(loadChartRenderer).toHaveBeenCalledTimes(2);
+    expect(loadChartRenderer).toHaveBeenLastCalledWith(true);
+    expect(init).toHaveBeenCalledOnce();
+    expect(api.loadState.value).toBe("ready");
+  });
+
+  it("offers a retry if chart initialization throws after the download", async () => {
+    chart.setOption.mockImplementationOnce(() => { throw new Error("Chart failed"); });
+    const { api } = mountChart();
+    await nextTick();
+    visibility[0]?.(true);
+    await flushPromises();
+    expect(api.loadState.value).toBe("error");
+    expect(chart.dispose).toHaveBeenCalledOnce();
+
+    api.retry();
+    await flushPromises();
+    expect(api.loadState.value).toBe("ready");
+    expect(loadChartRenderer).toHaveBeenCalledOnce();
   });
 });

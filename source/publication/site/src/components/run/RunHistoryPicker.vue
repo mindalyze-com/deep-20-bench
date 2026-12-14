@@ -79,6 +79,10 @@ watch(() => route.fullPath, close);
 }
 
 @media (max-width: 760px) {
-  .run-history-picker { display: none; }
+  .run-history-picker .picker-label, .run-history-picker .picker-score { display: none; }
+  .run-history-picker :deep(.info-popover-trigger) {
+    padding: 0.35rem;
+    gap: 0.25rem;
+  }
 }
 </style>

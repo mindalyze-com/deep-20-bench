@@ -6,7 +6,7 @@ import type {
 import { computed, watch } from "vue";
 import { useRouter } from "vue-router";
 
-import ChartLoadNotice from "@/components/ChartLoadNotice.vue";
+import ChartFrame from "@/components/ChartFrame.vue";
 import { niceAxis } from "@/lib/chart-axis";
 import { chartTooltipStyle, readChartTheme } from "@/lib/chart-theme";
 import {
@@ -239,7 +239,7 @@ const handleClick = (parameters: CallbackDataParams): void => {
   if (row?.link !== undefined) void router.push(row.link);
 };
 
-const { chartElement, loadError, refresh } = useResponsiveEChart({
+const { chartElement, loadState, retry, refresh } = useResponsiveEChart({
   height: chartHeight,
   option: chartOption,
   onClick: handleClick,
@@ -275,7 +275,6 @@ watch(
         </li>
       </ul>
     </figcaption>
-    <ChartLoadNotice v-if="loadError" />
     <p class="chart-run-cue">Select a model row to view its results.</p>
     <details v-if="breakdownLabels.length > 0" class="stacked-chart-breakdown">
       <summary>Exact answer-checking costs</summary>
@@ -312,11 +311,13 @@ watch(
         </table>
       </div>
     </details>
-    <div
-      ref="chartElement"
-      class="stacked-chart-canvas"
-      :style="{ height: `${chartHeight}px` }"
-    ></div>
+    <ChartFrame :state="loadState" @retry="retry">
+      <div
+        ref="chartElement"
+        class="stacked-chart-canvas"
+        :style="{ height: `${chartHeight}px` }"
+      ></div>
+    </ChartFrame>
     <ol class="visually-hidden" aria-label="Stacked cost chart data">
       <li v-for="row in rows" :key="row.label">
         {{ row.label }}: {{ row.display }}.

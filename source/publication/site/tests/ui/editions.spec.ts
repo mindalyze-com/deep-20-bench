@@ -261,7 +261,8 @@ test("late edition preview responses cannot replace newer settings", { tag: ["@e
   } finally { release(); }
 });
 
-test("failed edition previews keep the active edition usable", { tag: ["@editions", "@desktop"] }, async ({ page }) => {
+test("failed edition previews can be retried without changing editions", { tag: ["@editions", "@desktop"] }, async ({ page }) => {
+  await page.route("https://**/*", (route) => route.abort());
   await page.route("**/data/editions/1.0/manifest.json", route => route.fulfill({ status: 503 }));
   await page.goto(new URL("editions/1.1/", base).href);
   await page.locator(".edition-trigger").click();
@@ -269,6 +270,11 @@ test("failed edition previews keep the active edition usable", { tag: ["@edition
   await page.locator(".edition-links a").filter({ hasText: "Previous" }).hover();
   await expect(summary).toContainText("Settings could not be loaded.");
   await expect(summary.locator(".edition-facts")).toHaveCount(0);
+  await expect(page).toHaveURL(/editions\/1\.1\/$/);
+  await page.unroute("**/data/editions/1.0/manifest.json");
+  await summary.getByRole("button", { name: "Retry settings" }).click();
+  await expect(summary.locator(".edition-facts")).toBeVisible();
+  await expect(summary.locator(".edition-label")).toHaveText("Edition 1.0 settings");
   await expect(page).toHaveURL(/editions\/1\.1\/$/);
   await page.locator(".edition-links a").filter({ hasText: "Current" }).hover();
   await expect(summary).toContainText("10 subjects");

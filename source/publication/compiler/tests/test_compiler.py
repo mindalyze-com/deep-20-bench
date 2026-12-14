@@ -1882,7 +1882,7 @@ def test_generated_homepage_matches_the_official_result_state() -> None:
         assert 'variant="table"' in homepage
         assert "tone: 'primary'" not in homepage
         assert "@click.stop" in model_run_link
-        assert "model-run-link-chevron" in model_run_link
+        assert "<RunTableAction" in model_run_link
         assert 'class="mobile-result-primary"' in mobile_result_card
         assert "result-row--navigable" in homepage
     else:
@@ -2301,6 +2301,9 @@ def test_results_pages_keep_model_metrics_explicit() -> None:
         encoding="utf-8"
     )
     model_run_link = (source_root / "components" / "ModelRunLink.vue").read_text(encoding="utf-8")
+    run_table_action = (source_root / "components" / "RunTableAction.vue").read_text(
+        encoding="utf-8"
+    )
     mobile_result_card = (source_root / "components" / "MobileResultCard.vue").read_text(
         encoding="utf-8"
     )
@@ -2348,8 +2351,9 @@ def test_results_pages_keep_model_metrics_explicit() -> None:
     assert "result-row--navigable" in overview
     assert "@click.stop" in model_run_link
     assert "View results for" in model_run_link
-    assert ":focus-visible" in model_run_link
-    assert "model-run-link-chevron" in model_run_link
+    assert "<RunTableAction" in model_run_link
+    assert 'aria-label="`Open run for' in run_table_action
+    assert ".run-table-action:focus-visible" in run_table_action
     assert ".ranking-table .rank-column" in app_css
     assert ".ranking-table .run-column" not in app_css
     assert "position: sticky;" in app_css
@@ -2359,9 +2363,9 @@ def test_results_pages_keep_model_metrics_explicit() -> None:
     assert ".mobile-result-list" in app_css
     assert "grid-template-columns: repeat(3, minmax(0, 1fr));" in mobile_result_card
     assert "data-tone" not in mobile_result_card
-    assert "Open model results." in mobile_result_card
+    assert "<RunTableAction" in mobile_result_card
     assert "Full run · questions, answers, and evidence" not in mobile_result_card
-    assert "translateX(0.2rem)" in mobile_result_card
+    assert ".mobile-result-card:has(.run-table-action:focus-visible)" in mobile_result_card
     for table_source in (overview, efficiency, reliability):
         assert "result-row--clickable" in table_source
         assert "result-row--navigable" in table_source

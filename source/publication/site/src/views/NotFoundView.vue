@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { editionRoute } from "@/lib/route-location";
 import { onActivated } from "vue";
 
 import { setRouteContext } from "@/lib/route-context";
@@ -24,13 +23,13 @@ onActivated(applyRouteContext);
   <section id="route-content" class="page not-found" tabindex="-1">
     <p class="eyebrow">404</p>
     <h1>Page not found.</h1>
-    <p>This page does not exist on the current site.</p>
+    <p>Check the address or find a model in the latest results.</p>
     <div class="button-row">
-      <RouterLink class="button button-primary" :to="editionRoute('home')">Go home</RouterLink>
-      <RouterLink class="button button-secondary" :to="editionRoute('results')">
+      <RouterLink class="button button-primary" to="/">Go home</RouterLink>
+      <RouterLink class="button button-secondary" to="/results/">
         View results
       </RouterLink>
-      <RouterLink class="button button-secondary" :to="editionRoute('models')">
+      <RouterLink class="button button-secondary" to="/models/">
         All models
       </RouterLink>
     </div>
@@ -39,8 +38,8 @@ onActivated(applyRouteContext);
 
 <style scoped>
 .not-found {
-  min-height: 72vh;
-  padding: clamp(5rem, 11vw, 10rem) var(--gutter);
+  min-height: 55vh;
+  padding: clamp(3rem, 7vw, 6rem) max(var(--gutter), calc((100vw - var(--max)) / 2));
   background: var(--ink);
   color: white;
 }

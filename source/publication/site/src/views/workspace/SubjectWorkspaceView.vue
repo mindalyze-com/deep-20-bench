@@ -38,7 +38,7 @@ const route = useRoute();
 const { run, subjects } = useRunWorkspace();
 const executionId = computed(() => String(route.params.executionId ?? ""));
 const targetId = computed(() => String(route.params.targetId ?? ""));
-const { document, loading, error } = useKeyedPublicationLoad({
+const { document, loading, error, reload } = useKeyedPublicationLoad({
   parameters: (): [string, string] => [executionId.value, targetId.value],
   load: getSubject,
   initial: () => peekSubject(executionId.value, targetId.value),
@@ -137,7 +137,7 @@ episodeView.preload();
     :class="{ 'has-episode': !isSubjectOverview }"
   >
     <LoadingState v-if="loading && document === null" label="Loading subject workspace" />
-    <ErrorState v-else-if="error && document === null" :message="error" />
+    <ErrorState v-else-if="error && document === null" :message="error" @retry="reload" />
 
     <template v-else-if="run && subject && profile">
       <aside class="episode-rail" aria-label="Rounds for this subject">
@@ -147,7 +147,7 @@ episodeView.preload();
             :to="{ name: 'run', params: { executionId: run.execution_id } }"
           >
             <span aria-hidden="true">←</span>
-            {{ run.model_name }}
+            Run overview
           </RouterLink>
           <p class="eyebrow rail-section-label">
             <span aria-hidden="true">01</span>
@@ -200,9 +200,8 @@ episodeView.preload();
             @mouseenter="warmEpisode(trial)"
             @focus="warmEpisode(trial)"
           >
-            <span class="episode-index">{{ String(trial.trial_number).padStart(2, "0") }}</span>
             <span class="episode-copy">
-              <strong>{{ outcomeLabel(trial.status) }}</strong>
+              <strong>Round {{ trial.trial_number }} · {{ outcomeLabel(trial.status) }}</strong>
               <small>
                 {{ trial.counted_questions }} questions · {{ duration(trial.duration_ms) }}
                 · {{ moneyEpisode(trial.cost_usd) }}
@@ -316,7 +315,7 @@ episodeView.preload();
 
 .rail-section-label span {
   font-family: var(--font-mono);
-  opacity: 0.55;
+  color: var(--ink-soft);
 }
 
 .episode-rail-heading h1,
@@ -416,7 +415,7 @@ episodeView.preload();
 }
 
 .episode-list-heading > strong {
-  color: var(--muted);
+  color: var(--ink-soft);
   font-size: var(--text-caption);
   font-weight: var(--font-weight-bold);
 }
@@ -425,7 +424,7 @@ episodeView.preload();
 .episode-list > span {
   position: relative;
   display: grid;
-  grid-template-columns: 1.7rem minmax(0, 1fr) auto auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   gap: 0.7rem;
   align-items: center;
   min-height: 62px;
@@ -462,14 +461,8 @@ episodeView.preload();
 }
 
 .episode-list > span.disabled {
-  grid-template-columns: 1.7rem minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   opacity: 0.52;
-}
-
-.episode-index {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
 }
 
 .episode-copy {
@@ -679,10 +672,17 @@ episodeView.preload();
     overflow: visible;
   }
 
+  .episode-rail-heading { padding: 0.55rem 1rem 1rem; }
+  .mobile-run-back { margin-bottom: 0.45rem; color: var(--blue-ink); }
   .episode-rail-heading > p:not(.eyebrow) {
-    font-size: 0.78rem;
-    -webkit-line-clamp: 4;
+    display: block;
+    margin-top: 0.5rem;
+    font-size: var(--text-small);
   }
+
+  .subject-score-line { margin-top: 0.9rem; padding-top: 0.75rem; }
+  .episode-copy small { white-space: normal; }
+  .episode-copy strong { font-size: var(--text-small); }
 }
 
 @media (max-height: 520px) and (max-width: 760px) {

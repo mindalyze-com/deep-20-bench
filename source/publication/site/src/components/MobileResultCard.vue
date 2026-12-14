@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PublicationTime from "@/components/PublicationTime.vue";
 import { RouterLink, type RouteLocationRaw } from "vue-router";
+import RunTableAction from "@/components/RunTableAction.vue";
 import RankBadge from "@/components/RankBadge.vue";
 
 interface ResultMetric {
@@ -12,6 +13,7 @@ defineProps<{
   rank: number | string;
   rankTied?: boolean;
   rankNote?: string;
+  executionId: string | null;
   date?: string | null;
   name: string;
   provider: string;
@@ -21,24 +23,26 @@ defineProps<{
 </script>
 
 <template>
-  <component
-    :is="to === null ? 'article' : RouterLink"
+  <article
     class="mobile-result-card"
     :class="{ 'mobile-result-card--disabled': to === null }"
-    :to="to ?? undefined"
   >
     <div class="mobile-result-card-head">
       <RankBadge :rank="rank" :tied="rankTied" :note="rankNote" />
-      <span class="mobile-result-identity">
+      <component
+        :is="to === null ? 'span' : RouterLink"
+        class="mobile-result-identity"
+        :to="to ?? undefined"
+      >
         <strong>{{ name }}</strong>
         <small>{{ provider }}</small>
         <small v-if="date"><PublicationTime :value="date" date-only /></small>
-      </span>
+      </component>
       <span v-if="metrics[0]" class="mobile-result-primary">
         <strong>{{ metrics[0].value }}</strong>
         <small>{{ metrics[0].label }}</small>
+        <RunTableAction v-if="executionId" :execution-id="executionId" :name="name" :date="date" />
       </span>
-      <span v-if="to !== null" class="mobile-result-chevron" aria-hidden="true">›</span>
     </div>
 
     <dl v-if="metrics.length > 1" class="mobile-result-metrics">
@@ -47,12 +51,13 @@ defineProps<{
         <dd>{{ metric.value }}</dd>
       </div>
     </dl>
-    <span v-if="to !== null" class="visually-hidden">Open model results.</span>
-  </component>
+  </article>
 </template>
 
 <style scoped>
 .mobile-result-card {
+  position: relative;
+  isolation: isolate;
   display: block;
   overflow: hidden;
   border: var(--rule-default);
@@ -67,25 +72,31 @@ defineProps<{
 
 .mobile-result-card:not(.mobile-result-card--disabled):hover,
 .mobile-result-card:not(.mobile-result-card--disabled):active,
-.mobile-result-card:not(.mobile-result-card--disabled):focus-visible {
+.mobile-result-card:not(.mobile-result-card--disabled):focus-within {
   background: var(--surface-accent-soft);
   box-shadow: inset 4px 0 0 var(--blue);
 }
 
-.mobile-result-card:focus-visible {
+.mobile-result-card:has(.run-table-action:focus-visible) {
   outline: var(--focus-ring);
   outline-offset: 3px;
 }
 
 .mobile-result-card-head {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) auto 0.9rem;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
   gap: 0.6rem;
   align-items: center;
   padding: 0.7rem 0.8rem 0.55rem;
 }
 
 .mobile-result-identity {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  text-decoration: none;
   min-width: 0;
 }
 
@@ -123,20 +134,21 @@ defineProps<{
   line-height: 1;
 }
 
-.mobile-result-chevron {
-  color: var(--blue-ink);
-  font-size: 1.5rem;
-  line-height: 1;
-  transition: transform 140ms ease;
+a.mobile-result-identity:hover strong {
+  text-decoration: underline;
 }
 
-.mobile-result-card:not(.mobile-result-card--disabled):hover
-  .mobile-result-chevron,
-.mobile-result-card:not(.mobile-result-card--disabled):active
-  .mobile-result-chevron,
-.mobile-result-card:not(.mobile-result-card--disabled):focus-visible
-  .mobile-result-chevron {
-  transform: translateX(0.2rem);
+/* The card opens the dated report. Its model name remains a separate summary link. */
+.run-table-action {
+  min-height: 0;
+  padding-top: 0.3rem;
+  font-size: var(--text-caption);
+}
+
+.run-table-action::before {
+  position: absolute;
+  inset: 0;
+  content: "";
 }
 
 /* Secondary metrics share one aligned row; gaps instead of dividers keep columns even. */
@@ -177,5 +189,3 @@ defineProps<{
   }
 }
 </style>
-
-<style scoped>.run-date { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.2rem; white-space: nowrap; }</style>

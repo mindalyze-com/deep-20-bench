@@ -1,45 +1,45 @@
 <script setup lang="ts">
-import type { RouteLocationRaw } from "vue-router";
+import { runRoute } from "@/lib/route-location";
+import { runLabel } from "@/lib/run-selection";
+import { benchmarkWorkspaceView } from "@/router";
 
 defineProps<{
   name: string;
-  to: RouteLocationRaw;
+  executionId: string;
+  date?: string | null;
 }>();
 </script>
 
 <template>
   <RouterLink
     class="run-table-action"
-    :to="to"
-    :aria-label="`View results for ${name}`"
+    :to="runRoute(executionId)"
+    :aria-label="`Open run for ${runLabel(name, date)}`"
     @click.stop
+    @mouseenter="benchmarkWorkspaceView.preload()"
+    @focus="benchmarkWorkspaceView.preload()"
   >
-    View <span aria-hidden="true">→</span>
+    Open run <span aria-hidden="true">→</span>
   </RouterLink>
 </template>
 
 <style scoped>
 .run-table-action {
-  display: inline-block;
-  margin: -0.7rem -0.25rem;
-  padding: 0.7rem 0.25rem;
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   color: var(--blue-ink);
-  font-size: var(--text-micro);
+  font-size: var(--text-small);
   font-weight: var(--font-weight-bold);
-  line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.run-table-action:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-}
-
+.run-table-action:hover,
 .run-table-action:focus-visible {
-  border-radius: 2px;
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 </style>

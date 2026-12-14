@@ -76,7 +76,7 @@ test("official cost and time rows open the selected run", { tag: ["@interactions
     await page.goto(routePath);
     await waitForPublication(page);
     const row = page.locator(".ranking-table tbody tr").first();
-    const link = row.getByRole("link");
+    const link = row.locator(".run-table-action");
     const href = await link.getAttribute("href");
     expect(href).not.toBeNull();
     await row.locator("td[data-numeric]").first().click();
@@ -153,7 +153,7 @@ test("mobile score plots preserve vertical pan and open model runs", { tag: ["@i
       expect(href).not.toBeNull();
       expect(linkLabel).not.toBeNull();
       const modelName = splitModelName(
-        linkLabel?.replace("View results for ", "") ?? "",
+        linkLabel?.trim().replace("View results for ", "").split(" · ")[0] ?? "",
       ).displayName;
 
       await scoreCanvases
@@ -240,8 +240,8 @@ test("leaderboard links and headers remain clear while scrolling", { tag: ["@int
   await waitForPublication(page);
 
   const firstRow = page.locator(".comparison-ranking-table tbody tr").first();
-  await expect(firstRow.locator("a")).toHaveCount(1);
-  await expect(firstRow.locator(".model-run-link-chevron")).toBeVisible();
+  await expect(firstRow.locator(".model-run-link-copy")).toHaveAttribute("href", /\/models\//);
+  await expect(firstRow.locator(".run-table-action")).toHaveAttribute("href", /\/runs\//);
   await expect(page.locator(".comparison-ranking-table .run-column")).toHaveCount(0);
 
   const singleViolationRow = page
@@ -925,17 +925,29 @@ test("mobile header menu restores focus after Escape", { tag: ["@interactions", 
   await expect(summary).toBeFocused();
 });
 
-test("model page points to the full run from the banner and below the result", { tag: ["@functional", "@both"] }, async ({ page }) => {
+test("model summary opens its dated report and a real transcript", { tag: ["@functional", "@both"] }, async ({ page }) => {
   await page.goto(modelPath);
   await waitForPublication(page);
-  const heroButton = page.locator(".page-hero").getByRole("link", { name: /^See all \d+ rounds →$/ });
+  const heroButton = page.locator(".page-hero").getByRole("link", { name: "Open full run →" });
   await expect(heroButton).toHaveAttribute("href", new RegExp(`/${runPath}$`));
-  await expect(page.locator(".run-cta-hint")).toHaveText("Every question, answer, guess, and source.");
-  const callout = page.locator(".run-callout");
-  await expect(callout).toHaveAttribute("href", new RegExp(`/${runPath}$`));
-  await expect(callout).toContainText("Open the full run →");
-  await callout.click();
+  await expect(page.locator(".run-cta-hint")).toContainText("rounds with questions, answers, guesses and sources");
+  await expect(page.locator(".example-round")).toHaveAttribute("href", new RegExp(`/${runPath}subjects/[^/]+/episodes/`));
+  await heroButton.click();
   await expect(page).toHaveURL(new RegExp(`${runPath}$`));
+});
+
+test("the rankings open a dated report without visiting a summary", { tag: ["@both", "@smoke"] }, async ({ page }) => {
+  await page.goto("results/");
+  await waitForPublication(page);
+  const action = page.locator(".ranking-section .run-table-action:visible").first();
+  const href = await action.getAttribute("href");
+  expect(href).toMatch(/\/runs\/BX-/);
+  await action.click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await expect(page.locator(".run-overview-pane")).toBeVisible();
+  await page.getByRole("link", { name: "Compare this run", exact: true }).click();
+  await expect(page.getByLabel("Add run", { exact: true })).toBeVisible();
+  await expect(page.locator(".compare-selections li")).toHaveCount(1);
 });
 
 test("switching models clears the previous results while the next model loads", { tag: ["@interactions", "@both"] }, async ({ page }) => {
@@ -948,7 +960,7 @@ test("switching models clears the previous results while the next model loads", 
   await page.goto(`${modelsPath}${first.slug}/`);
   await expect(page.locator(".model-page .run-callout"))
     .toHaveAttribute("href", `/deep-20-bench/runs/${first.execution_id}/`);
-  await page.getByRole("link", { name: "All models", exact: true }).click();
+  await page.getByRole("link", { name: "All models →", exact: true }).click();
 
   let release!: () => void;
   const responseGate = new Promise<void>((resolve) => { release = resolve; });

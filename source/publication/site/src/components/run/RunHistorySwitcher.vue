@@ -23,7 +23,7 @@ const references = computed(() =>
   editionsIndex.value?.editions.find(item => item.edition_id === props.editionId)?.runs
     .filter(item => item.model_id === props.run.model_id && item.classification === "official") ?? [],
 );
-const { document } = useKeyedPublicationLoad({
+const { document, loading, error, reload } = useKeyedPublicationLoad({
   parameters: (): [string] => [references.value.length > 1 ? props.editionId : ""],
   load: getLeaderboard,
   initial: () => peekLeaderboard(props.editionId),
@@ -73,6 +73,10 @@ const runTo = (executionId: string): RouteLocationRaw => {
     <div class="history-heading">
       <span>{{ heading }}</span>
       <RouterLink class="history-compare" :to="compareTo" @click="emit('navigate')">Compare runs <span aria-hidden="true">↗</span></RouterLink>
+    </div>
+    <div v-if="loading || error" class="history-load-status">
+      <p role="status">{{ loading ? 'Loading run scores…' : 'Run scores could not be loaded.' }}</p>
+      <button v-if="error" type="button" @click="reload">Retry scores</button>
     </div>
     <nav class="history-dates" :aria-label="`Test runs for ${run.model_name}`">
       <RouterLink
@@ -133,6 +137,27 @@ const runTo = (executionId: string): RouteLocationRaw => {
 }
 
 .history-compare:hover { color: var(--history-text); }
+
+.history-load-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.6rem;
+  color: var(--history-muted);
+  font-size: var(--text-caption);
+}
+
+.history-load-status p { margin: 0; }
+
+.history-load-status button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--history-text);
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 .history-dates {
   display: grid;

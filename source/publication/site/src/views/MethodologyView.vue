@@ -22,7 +22,7 @@ usePageRouteContext({
   description:
     "How the game works, how answers are checked, and what the scores mean.",
 });
-const { loading, error } = usePublicationLoad(async () => {
+const { loading, error, reload } = usePublicationLoad(async () => {
   manifest.value = await getManifest();
 }, "Method data is unavailable.", initialManifest !== null);
 
@@ -41,7 +41,7 @@ const totalTrials = computed(() => {
 <template>
   <div id="route-content" class="page methodology-page" tabindex="-1">
     <LoadingState v-if="loading" label="Loading method" />
-    <ErrorState v-else-if="error !== null" :message="error" />
+    <ErrorState v-else-if="error !== null" :message="error" @retry="reload" />
     <template v-else-if="manifest !== null">
       <section class="page-hero site-boundary-shell">
         <div class="page-hero-inner site-boundary">
@@ -63,7 +63,7 @@ const totalTrials = computed(() => {
           <a href="#answer-checks">02 · Answer checks</a>
           <a href="#scoring">03 · The score</a>
           <a href="#repetition">04 · Comparisons</a>
-          <a href="#publication">05 · Explore results</a>
+          <a href="#publication">05 · Explore results ↓</a>
         </nav>
       </div>
 
@@ -725,6 +725,8 @@ const totalTrials = computed(() => {
 }
 
 @media (max-width: 760px) {
+  .page-hero { padding-block: 1.8rem; }
+  .page-hero h1 { font-size: clamp(2.2rem, 10vw, 2.75rem); }
   .method-nav-shell {
     padding-inline: 0;
   }
@@ -735,6 +737,10 @@ const totalTrials = computed(() => {
   }
 
   .method-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.65rem var(--gutter);
     border-bottom: var(--rule-muted);
   }
 
@@ -744,6 +750,7 @@ const totalTrials = computed(() => {
 
   .method-nav a:last-child {
     grid-column: 1 / -1;
+    color: var(--blue-ink);
     border-bottom: 0;
   }
 

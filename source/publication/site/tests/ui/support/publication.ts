@@ -16,7 +16,7 @@ interface RunSubject {
 }
 
 interface RunDocumentFixture {
-  run: { model_id: string };
+  run: { model_id: string; completed_at: string; terminal_trials: number };
   subjects: RunSubject[];
 }
 

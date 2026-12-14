@@ -37,11 +37,12 @@ const { editionId } = useEditionContext();
 const active = ref(true); const mounted = ref(false); const pickerOpen = ref(true);
 onMounted(() => {
   mounted.value = true;
-  pickerOpen.value = comparisonState(route.query).modelIds.length === 0 && comparisonState(route.query).runIds.length === 0;
+  const initial = comparisonState(route.query);
+  pickerOpen.value = Math.max(initial.modelIds.length, initial.runIds.length) < 2;
 });
 onActivated(() => { active.value = true; });
 onDeactivated(() => { active.value = false; });
-const { document, loading, error } = useKeyedPublicationLoad({
+const { document, loading, error, reload } = useKeyedPublicationLoad({
   parameters: (): [string] => [active.value ? editionId.value : ""],
   clearBeforeLoad: true,
   load: getComparison,
@@ -69,19 +70,33 @@ const selected = computed(() => state.value.runIds.flatMap(id => {
   const model = models.value.find(item => item.result.execution_id === id);
   return model === undefined ? [] : [model];
 }));
+watch(() => selected.value.length, count => {
+  if (count < 2) pickerOpen.value = true;
+});
 const modelRuns = (model: ComparisonModel) => models.value.filter(run => run.result.model.model_id === model.result.model.model_id);
+const runPeriod = (model: ComparisonModel) => {
+  if (model.result.is_latest !== false) return "Latest run";
+  return modelRuns(model).some(item => item.result.is_latest !== false) ? "Earlier run" : "Unranked";
+};
 const optionDate = (run: ComparisonModel): string => {
   const date = runDate(run.result.completed_at);
   const sameDay = modelRuns(run).filter(item => runDate(item.result.completed_at) === date).length > 1;
   return sameDay && run.result.completed_at ? dateTime(run.result.completed_at) : date;
 };
-watch([document, mounted, () => route.query.models], () => {
-  if (!mounted.value || document.value === null || state.value.runIds.length || !state.value.modelIds.length) return;
+watch([document, mounted, active, () => route.fullPath], () => {
+  // During an edition change the previous document may still be visible for one render.
+  if (!mounted.value || !active.value || route.name !== "results-compare" ||
+      document.value?.edition_id !== route.params.editionId ||
+      state.value.runIds.length || !state.value.modelIds.length) return;
+  const defaultRun = (id: string) => {
+    const candidates = models.value.filter(item => item.result.model.model_id === id);
+    return candidates.find(item => item.result.is_latest !== false) ?? candidates[0];
+  };
   const resolved = state.value.modelIds.flatMap(id => {
-    const found = models.value.find(item => item.result.model.model_id === id && item.result.is_latest !== false);
+    const found = defaultRun(id);
     return found ? [found.result.execution_id!] : [];
   });
-  const baselineRun = models.value.find(item => item.result.model.model_id === state.value.baseline && item.result.is_latest !== false);
+  const baselineRun = defaultRun(state.value.baseline);
   void router.replace({ query: { ...route.query, models: undefined, runs: resolved.join(",") || undefined,
     baseline: baselineRun?.result.execution_id || undefined } });
 }, { immediate: true });
@@ -102,7 +117,7 @@ const copyButton = ref<HTMLButtonElement | null>(null);
 const sharing = ref(false);
 const available = computed(() => models.value.filter(model =>
   !state.value.runIds.includes(model.result.execution_id!) &&
-  `${model.result.model.display_name} ${model.result.model.provider} ${model.result.completed_at}`.toLowerCase().includes(search.value.toLowerCase()))
+  `${model.result.model.display_name} ${model.result.model.provider} ${model.result.completed_at} ${optionDate(model)}`.toLowerCase().includes(search.value.trim().toLowerCase()))
   .sort((left, right) => left.result.model.display_name.localeCompare(right.result.model.display_name)));
 const baseline = computed(() => selected.value.find(model => model.result.execution_id === state.value.baseline));
 const sourceSubjects = computed(() => models.value[0]?.subjects ?? []);
@@ -223,7 +238,8 @@ const togglePicker = (event: Event): void => { pickerOpen.value = (event.target 
         <header class="compare-intro">
           <div>
             <h2>Compare dated runs</h2>
-            <p>Choose models and test dates. Compare different models or several runs of the same model.</p>
+            <p v-if="selected.length === 0">Compare up to {{ MAX_COMPARISON_MODELS }} runs across models or test dates.</p>
+            <p v-else-if="selected.length === 1">Add another model or a different test date to compare.</p>
           </div>
           <button ref="shareButton" class="button button-primary" :disabled="selected.length === 0 || sharing"
             :aria-expanded="shareUrl ? true : undefined" :aria-controls="shareUrl ? 'comparison-share-panel' : undefined" @click="share">Share</button>
@@ -241,11 +257,11 @@ const togglePicker = (event: Event): void => { pickerOpen.value = (event.target 
         <p class="compare-status" :class="{ 'has-message': copied }" role="status">{{ copied }}</p>
         <LoadingState v-if="loading && document === null" label="Loading comparison data" />
         <template v-else-if="error && document === null">
-          <ErrorState :message="error" />
+          <ErrorState :message="error" @retry="reload" />
         </template>
         <template v-else-if="document !== null">
           <details class="compare-model-picker" :open="pickerOpen" @toggle="togglePicker">
-            <summary><strong>Runs</strong><span>{{ selected.length }} of {{ MAX_COMPARISON_MODELS }} selected</span><span aria-hidden="true">{{ pickerOpen ? '▾' : '▸' }}</span></summary>
+            <summary><strong>{{ selected.length ? 'Edit runs' : 'Choose runs' }}</strong><span>{{ selected.length }} of {{ MAX_COMPARISON_MODELS }} selected</span><span aria-hidden="true">{{ pickerOpen ? '▾' : '▸' }}</span></summary>
             <div class="compare-picker">
             <label>Find a model or date
               <input v-model="search" type="search" placeholder="Name, provider or date" :disabled="selected.length >= MAX_COMPARISON_MODELS" />
@@ -270,14 +286,18 @@ const togglePicker = (event: Event): void => { pickerOpen.value = (event.target 
           <p v-if="missing.length || tooMany || (mounted && route.query.comparisonNotice)" class="compare-notice" role="status">
             <template v-if="missing.length">Not in this edition: {{ missing.join(', ') }}. </template>
             <template v-if="tooMany">Only the first five runs are shown. </template>
-            <template v-if="route.query.comparisonNotice === 'edition-runs'">Edition changed. The latest run of each available model is selected; test dates do not carry across editions.</template>
+            <template v-if="route.query.comparisonNotice === 'edition-runs'">Edition changed. The latest run of each available model is selected. Models missing from this edition are omitted.</template>
             <template v-else-if="route.query.comparisonNotice">Some models are not in this edition and were removed.</template>
           </p>
-          <p v-if="selected.length === 0" class="compare-empty">Add a dated run above to start.</p>
+          <p v-if="selected.length === 0" class="compare-empty">
+            <template v-if="search.trim() && !available.length">No matches. Try another name or date.</template>
+            <template v-else>Choose a run to see scores, costs and individual rounds.</template>
+          </p>
           <template v-else>
             <div class="compare-context">
-              <p>Each column is one dated run: {{ document.target_ids.length }} subjects, {{ document.iterations }} rounds each. Shared links keep these exact runs.</p>
-              <label>Show differences from
+              <p>{{ document.target_ids.length }} subjects · {{ document.iterations }} rounds each</p>
+              <a href="#compare-rounds">Subjects and rounds ↓</a>
+              <label v-if="selected.length > 1">Show differences from
                 <select aria-label="Show differences from" :value="state.baseline" @change="change('baseline', $event)">
                   <option value="">None</option>
                   <option v-for="model in selected" :key="model.result.execution_id!" :value="model.result.execution_id!">{{ model.result.model.display_name }} · {{ optionDate(model) }}{{ model.result.is_latest !== false ? " · Latest" : "" }}</option>
@@ -305,8 +325,21 @@ const togglePicker = (event: Event): void => { pickerOpen.value = (event.target 
                     <div class="compare-model-heading">
                     <RouterLink class="compare-model-link" :to="modelSummaryRoute(model.result.model.model_id, model.result.execution_id!, editionId, detailQuery)"><ModelName :name="model.result.model.display_name" compact separated /></RouterLink>
                     <small class="compare-provider">{{ model.result.model.provider }}</small>
-                    <label class="compare-date-label">Completed<select aria-label="Run date" :value="model.result.execution_id" @change="changeRun(model.result.execution_id!, $event)"><option v-for="run in modelRuns(model)" :key="run.result.execution_id!" :value="run.result.execution_id!" :disabled="run.result.execution_id !== model.result.execution_id && state.runIds.includes(run.result.execution_id!)">{{ optionDate(run) }}</option></select><span class="compare-run-period">{{ model.result.is_latest !== false ? "Latest run" : "Earlier run" }}</span></label>
+                    <div class="compare-date-label">
+                      Completed
+                      <select v-if="modelRuns(model).length > 1" aria-label="Run date" :value="model.result.execution_id"
+                        @change="changeRun(model.result.execution_id!, $event)">
+                        <option v-for="run in modelRuns(model)" :key="run.result.execution_id!" :value="run.result.execution_id!"
+                          :disabled="run.result.execution_id !== model.result.execution_id && state.runIds.includes(run.result.execution_id!)">
+                          {{ optionDate(run) }}
+                        </option>
+                      </select>
+                      <span v-else class="single-date">{{ optionDate(model) }}</span>
+                      <span class="compare-run-period">{{ runPeriod(model) }}</span>
+                    </div>
                     <small v-if="state.baseline" class="compare-reference" :aria-hidden="state.baseline !== model.result.execution_id ? true : undefined">{{ state.baseline === model.result.execution_id ? 'Reference' : '' }}</small>
+                    <RouterLink class="open-report" :to="runRoute(model.result.execution_id!, detailQuery)"
+                      :aria-label="`Open run for ${model.result.model.display_name}, ${optionDate(model)}`">Open run →</RouterLink>
                     <details class="compare-run"><summary>Run details</summary>
                       <RouterLink :to="runRoute(model.result.execution_id!, detailQuery)">{{ model.result.execution_id }}</RouterLink>
                       <PublicationTime v-if="model.result.completed_at" :value="model.result.completed_at" date-only />
@@ -317,7 +350,7 @@ const togglePicker = (event: Event): void => { pickerOpen.value = (event.target 
                 <tbody><tr v-for="metric in mainComparisonMetrics" :key="metric.key" :data-metric="metric.key">
                   <th scope="row">{{ metric.label }}</th>
                   <td v-for="model in selected" :key="model.result.execution_id!" :data-state="valueMark(metric.value(model), selected.map(metric.value), metric.higherIsBetter)">
-                    <span v-if="metric.key === 'rank' && model.result.is_latest === false" class="compare-earlier-rank">Earlier run</span>
+                    <span v-if="metric.key === 'rank' && model.result.is_latest === false" class="compare-earlier-rank">{{ runPeriod(model) }}</span>
                     <ComparisonValue v-else :value="metric.value(model)" :format="metric.format"
                       :mark="valueMark(metric.value(model), selected.map(metric.value), metric.higherIsBetter)"
                       :baseline="baseline && baseline !== model ? metric.value(baseline) : null">
@@ -329,7 +362,7 @@ const togglePicker = (event: Event): void => { pickerOpen.value = (event.target 
             </ComparisonTable>
             <p class="compare-help">Differences and colors describe the numbers only. They do not show whether a gap is statistically significant.</p>
 
-            <header class="compare-round-heading">
+            <header id="compare-rounds" tabindex="-1" class="compare-round-heading">
               <div><h3>Subjects and rounds</h3><p>Select a subject to see its rounds. Each round links to its transcript.</p></div>
               <button class="button button-secondary" @click="toggleAll">{{ allExpanded ? 'Hide all rounds' : 'Show all rounds' }}</button>
             </header>
@@ -453,7 +486,18 @@ const togglePicker = (event: Event): void => { pickerOpen.value = (event.target 
 .compare-table th a { color: var(--ink); }
 .compare-model-link { display: block; text-decoration: none; }
 .compare-reference { min-height: 1.4em; }
-.compare-run { margin-top: 0.5rem; font-size: 0.75rem; font-weight: 400; }
+.compare-context a, .compare-main-table .open-report {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--blue-ink);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-semibold);
+}
+.compare-context a { margin-right: auto; }
+.compare-context p { margin: 0; align-self: center; }
+.compare-run { margin-top: 0; font-size: 0.75rem; font-weight: 400; }
 .compare-run summary { cursor: pointer; min-height: 44px; display: flex; justify-content: flex-end; align-items: center; text-decoration: underline; }
 .compare-run summary::before { content: '▸'; margin-right: 0.25rem; }
 .compare-run[open] summary::before { content: '▾'; }
@@ -497,7 +541,11 @@ const togglePicker = (event: Event): void => { pickerOpen.value = (event.target 
   .compare-intro .button { grid-column: 2; grid-row: 1; padding-inline: 0.75rem; font-size: 0.8125rem; }
   .compare-picker { padding: 0.75rem; gap: 0.75rem; }
   .compare-picker label { flex-basis: 100%; }
-  .compare-context { gap: 0.5rem; margin-block: 0.75rem; }
+  .compare-context { gap: 0; margin-block: 0.75rem; }
+  .compare-context p { align-self: flex-start; }
+  .compare-context a { margin-bottom: 0.35rem; }
+  .compare-metric-heading { margin-top: 0.75rem; }
+  .compare-model-picker { margin-block: 0.85rem; }
   .compare-context label { flex-basis: auto; }
   .compare-main-table tbody th, .compare-main-table tbody td { padding: 0.5rem 0.65rem; }
   .compare-round-row th { padding-left: 1.5rem; }
@@ -521,7 +569,8 @@ const togglePicker = (event: Event): void => { pickerOpen.value = (event.target 
 </style>
 
 <style scoped>
-.compare-date-label { display: grid; gap: 0.25rem; font-size: 0.6875rem; color: var(--text-secondary); margin-top: 0.4rem; }
+.single-date { display: grid; align-items: center; min-height: 44px; font-size: 0.8125rem; color: var(--ink); }
+.compare-date-label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; font-size: 0.6875rem; color: var(--text-secondary); margin-top: 0.4rem; }
 .compare-date-label select { width: 100%; min-height: 44px; font: inherit; font-size: 0.8125rem; padding: 0.4rem; border: var(--rule-default); border-radius: 4px; background: var(--paper-bright); color: var(--ink); }
 .compare-selections small { display: block; color: var(--text-secondary); }
 </style>
@@ -530,5 +579,5 @@ const togglePicker = (event: Event): void => { pickerOpen.value = (event.target 
 .compare-date-label { text-align: center; }
 .compare-run-period { font-size: 0.6875rem; font-weight: 400; color: var(--text-secondary); }
 .compare-earlier-rank { font-size: 0.8125rem; color: var(--text-secondary); }
-@media (max-width: 600px) { .compare-date-label select { font-size: 0.6875rem; padding-inline: 0.2rem; } }
+@media (max-width: 600px) { .compare-date-label select, .single-date { font-size: 0.6875rem; padding-inline: 0; } }
 </style>

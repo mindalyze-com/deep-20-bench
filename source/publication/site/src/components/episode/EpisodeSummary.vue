@@ -75,7 +75,7 @@ const facts = computed<MetricGridItem[]>(() => [
   <header id="episode-overview" class="episode-hero">
     <div class="episode-hero-inner workspace-detail-boundary">
       <div class="episode-summary">
-        <p class="eyebrow">Round {{ trial.trial_number }}</p>
+        <p class="eyebrow">{{ run.model_name }}</p>
         <h1>Round {{ trial.trial_number }}</h1>
         <p class="episode-deck">
           <template v-if="episode.success">
@@ -97,8 +97,8 @@ const facts = computed<MetricGridItem[]>(() => [
             },
           }"
         >
-          Back to all {{ subject.display_name }} rounds
-          <span aria-hidden="true">↑</span>
+          All {{ subject.display_name }} rounds
+          <span aria-hidden="true">→</span>
         </RouterLink>
       </div>
 
@@ -199,6 +199,10 @@ const facts = computed<MetricGridItem[]>(() => [
     padding: 0.7rem 0.9rem 0.75rem;
   }
 
+  .episode-summary .eyebrow { margin-bottom: 0.35rem; }
+  .episode-summary-metrics :deep(> div) { padding: 0.55rem 0.7rem; }
+  .episode-summary-metrics :deep(dd) { margin-top: 0.2rem; font-size: 1.18rem; }
+  .episode-summary-metrics :deep(dd small) { display: inline; margin-left: 0.55rem; }
   .episode-summary h1 {
     font-size: var(--text-workspace-detail-title);
     line-height: var(--text-workspace-detail-title--line-height);

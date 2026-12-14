@@ -4,6 +4,7 @@ import { answerLabel } from "@/lib/use-edition-context";
 
 import { editionsIndex } from "@/lib/api";
 import { contractViolationDetails as violationDetails } from "@/lib/contract-violation-copy";
+import { routeContext } from "@/lib/route-context";
 import { dateTime } from "@/lib/format";
 import { episodeRoute } from "@/lib/route-location";
 import type { PublicEpisodeDetail, PublicHistoricalOracleCacheSource } from "@/lib/types";
@@ -102,6 +103,12 @@ const sourceRoute = (source: PublicHistoricalOracleCacheSource) =>
       };
 const roundNumber = (trialId: string): string => trialId.replace(/^trial-0*/, "");
 
+const jumpToMap = (): void => {
+  const map = document.getElementById("turn-map-title");
+  map?.focus({ preventScroll: true });
+  map?.scrollIntoView({ block: "start" });
+};
+
 const jumpToTurn = (turnNumber: number): void => {
   const target = document.getElementById(`turn-${turnNumber}`);
   if (target === null) return;
@@ -127,10 +134,10 @@ const jumpToTurn = (turnNumber: number): void => {
         <p class="eyebrow">Transcript</p>
         <h2 id="transcript-heading">Questions and answers.</h2>
       </div>
-      <p>
-        Turns are shown in the order they happened. Each shows the Guesser's question or
-        guess, then the final checked answer.
-      </p>
+      <div v-if="turnMap.length" class="turn-shortcuts">
+        <button type="button" @click="jumpToTurn(turnMap[0]!.turnNumber)">First turn ↓</button>
+        <button type="button" @click="jumpToTurn(turnMap[turnMap.length - 1]!.turnNumber)">Last turn ↓</button>
+      </div>
     </header>
 
     <details v-if="episode.guesser_disclosure" class="disclosure setup-disclosure">
@@ -166,9 +173,9 @@ const jumpToTurn = (turnNumber: number): void => {
       <header>
         <div>
           <p class="eyebrow">Turn map</p>
-          <h3 id="turn-map-title">The path to the guess.</h3>
+          <h3 id="turn-map-title" tabindex="-1">The path to the guess.</h3>
         </div>
-        <p>Select a marker to jump to that turn.</p>
+        <p>Select a marker to read that turn.</p>
       </header>
       <ol>
         <li v-for="turn in turnMap" :key="turn.turnNumber">
@@ -425,11 +432,43 @@ const jumpToTurn = (turnNumber: number): void => {
         </template>
       </article>
     </div>
+    <nav class="transcript-end" aria-label="Continue reading">
+      <button type="button" @click="jumpToMap">Turn map ↑</button>
+      <RouterLink v-if="routeContext.next" :to="routeContext.next.to">
+        {{ routeContext.next.label }} →
+      </RouterLink>
+    </nav>
   </div>
 </section>
 </template>
 
 <style scoped>
+.turn-shortcuts, .transcript-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+.transcript-end { justify-content: space-between; margin-block: 1rem; }
+.turn-shortcuts button, .transcript-end :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  border: var(--rule-default);
+  background: var(--surface-raised);
+  color: var(--blue-ink);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+}
+.turn-shortcuts button:hover, .transcript-end :is(button, a):hover { border-color: currentColor; }
+#turn-map-title { scroll-margin-top: 2.5rem; }
+@media (max-width: 1024px) {
+  .turn-shortcuts { justify-content: start; }
+}
+
 /* A compact note per reused answer; the round-level note above the turns explains reuse once. */
 .cache-source {
   display: flex;
@@ -993,6 +1032,9 @@ pre {
 }
 
 @media (max-width: 760px) {
+    .section-heading { margin-bottom: 0.8rem; }
+    .section-heading .eyebrow { display: none; }
+    .turn-shortcuts button { flex: 1; justify-content: center; }
     .setup-disclosure {
       margin-bottom: 0.9rem;
     }

@@ -80,9 +80,9 @@ a.active {
 
 a.active::after {
   position: absolute;
-  right: 0.75rem;
-  bottom: -1px;
-  left: 0.75rem;
+  right: 0.25rem;
+  bottom: 0;
+  left: 0.25rem;
   height: 3px;
   background: var(--result-accent, var(--blue));
   content: "";

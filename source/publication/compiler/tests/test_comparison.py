@@ -79,8 +79,8 @@ def test_dated_runs_of_same_model_keep_separate_scores_and_transcripts() -> None
     dataset = PublishedDataset.model_validate_json(
         (REPOSITORY / 'docs/data/editions/1.1/deep20bench-v10.json').read_text()
     )
-    current = dataset.official_runs[0]
-    row = next(item for item in dataset.leaderboard if item.execution_id == current.execution_id)
+    row = dataset.leaderboard[0]
+    current = next(run for run in dataset.official_runs if run.execution_id == row.execution_id)
     earlier = current.model_copy(update={
         'execution_id': 'BX-dated-comparison-earlier',
         'completed_at': current.completed_at - timedelta(days=30),

@@ -50,7 +50,12 @@ test("leaderboard layout and score chart match the visual baseline", { tag: ["@v
     width: testInfo.project.name.startsWith("mobile") ? 390 : 1280,
     height: testInfo.project.name.startsWith("mobile") ? 2200 : 1600,
   });
-  await page.locator(".comparison-panel").scrollIntoViewIfNeeded();
+  // The charts load on demand. Wait for both plots before checking their pixels.
+  for (const metric of ["score", "width"]) {
+    const canvas = page.locator(`.comparison-panel .score-dot-plot-canvas--${metric}`);
+    await canvas.scrollIntoViewIfNeeded();
+    await expect(canvas.locator("svg")).toBeVisible();
+  }
   await expect(page.locator(".comparison-panel .score-dot-plot")).toHaveScreenshot(
     "results-question-score-ci-widths.webp",
   );
@@ -79,6 +84,9 @@ test("focused publication surfaces match visual baselines", { tag: ["@visual", "
     page.locator(".reliability-scatter-panel > .panel-heading"),
   ).toHaveScreenshot("results-reliability-heading-help.webp");
   await page.addStyleTag({ content: ".skip-link { display: none !important; }" });
+  const scatter = page.locator(".reliability-scatter-canvas");
+  await scatter.scrollIntoViewIfNeeded();
+  await expect(scatter.locator("svg")).toBeVisible();
   await expect(page.locator(".reliability-scatter-panel .reliability-scatter")).toHaveScreenshot(
     "results-reliability-scatter.webp",
   );

@@ -8,11 +8,12 @@ defineProps<{
   error: string | null;
   empty: boolean;
 }>();
+defineEmits<{ retry: [] }>();
 </script>
 
 <template>
   <LoadingState v-if="loading" :label="loadingLabel" />
-  <ErrorState v-else-if="error !== null" :message="error" />
+  <ErrorState v-else-if="error !== null" :message="error" @retry="$emit('retry')" />
   <section v-else-if="empty" class="content-section empty-state">
     <div class="content-inner">
       <slot name="empty"></slot>

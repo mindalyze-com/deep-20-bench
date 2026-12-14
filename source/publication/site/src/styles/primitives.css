@@ -1082,3 +1082,81 @@ a.card:hover {
     grid-column: span 2;
   }
 }
+
+/* On small screens, keep each record's values and actions together. */
+.stacked-table .cell-label { display: none; }
+@media (max-width: 900px) {
+  table.stacked-table {
+    min-width: 0;
+    display: block;
+  }
+
+  .stacked-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .stacked-table tbody { display: block; }
+  .stacked-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+    border-bottom: var(--rule-default);
+  }
+
+  .stacked-table tbody tr:last-child { border-bottom: 0; }
+  table.stacked-table tbody tr > :is(th, td, [data-numeric]) {
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .stacked-table tbody th, .stacked-table tbody td:last-child { grid-column: 1 / -1; }
+  .stacked-table tbody td:last-child { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  .stacked-table tbody a { display: inline-flex; align-items: center; min-height: 44px; }
+  .stacked-table .cell-label { display: block; font-size: var(--text-caption); color: var(--text-secondary); }
+}
+
+.section-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-top: 0.85rem;
+}
+
+.section-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--acid);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-semibold);
+}
+
+.recovery-page h1 {
+  max-width: 20ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+@media (max-width: 760px) {
+  .section-links { gap: 0 0.85rem; }
+  .section-links a { font-size: 0.8125rem; }
+  .why-page .page-hero { padding-block: 2rem; }
+  .page:is(.why-page, .data-page, .methodology-page, .story-page) .content-section {
+    padding-block: 2rem;
+  }
+
+  .page:is(.why-page, .data-page, .methodology-page, .story-page) :is(.editorial-copy, .section-heading) {
+    gap: 0.75rem;
+  }
+}

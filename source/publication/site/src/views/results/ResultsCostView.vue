@@ -25,7 +25,7 @@ import type { PublicRunSummary } from "@/lib/types";
 import { useOfficialRunData } from "@/lib/use-official-run-data";
 import { useTableSort } from "@/lib/use-table-sort";
 
-const { documents, allDocuments, latestDocuments, loading, error, providerFor, openRun } =
+const { documents, allDocuments, latestDocuments, loading, error, reload, providerFor, openRun } =
   useOfficialRunData();
 
 const { allRuns } = useRunSelection();
@@ -216,6 +216,7 @@ const { sortedRows: sortedEntries, toggleSort, ariaSort } = useTableSort(runEntr
       :loading="loading"
       loading-label="Loading cost results"
       :error="error"
+      @retry="reload"
       :empty="runs.length === 0"
     >
       <template #empty>
@@ -376,6 +377,7 @@ const { sortedRows: sortedEntries, toggleSort, ariaSort } = useTableSort(runEntr
             :rank="index + 1"
             :name="run.model_name"
             :provider="providerFor(run.model_id)"
+            :execution-id="run.execution_id"
             :date="run.completed_at"
             :to="modelSummaryRoute(run.model_id, run.execution_id)"
             :metrics="mobileCostMetrics(run)"

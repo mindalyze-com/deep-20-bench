@@ -570,15 +570,15 @@ test("question scores show repeated-trial confidence intervals", { tag: ["@funct
     "rgb(223, 61, 50)",
   );
   await expect(
-    page.locator('[data-model-id="M-0006"]'),
+    page.locator('[data-model-id*="-M0006-"]'),
   ).toContainText("CI width: 1.86 questions; narrow band");
-  await expect(page.locator('[data-model-id="M-0014"]')).toContainText(
+  await expect(page.locator('[data-model-id*="-M0014-"]')).toContainText(
     "Best score",
   );
-  await expect(page.locator('[data-model-id="M-0006"]')).toContainText(
+  await expect(page.locator('[data-model-id*="-M0006-"]')).toContainText(
     "Smallest CI width",
   );
-  await expect(page.locator('[data-model-id="M-0007"]')).toHaveAttribute(
+  await expect(page.locator('[data-model-id*="-M0007-"]')).toHaveAttribute(
     "data-confidence-band",
     "middle",
   );
@@ -818,12 +818,9 @@ test("run overview explains its totals and keeps every subject row available", {
   await expect(page.locator(".run-workspace-hero")).toContainText("Official run");
   await expect(page.locator(".run-workspace-hero")).not.toContainText("Certified");
   await expect(page.locator(".run-deck")).toContainText(
-    `: ${runDocument.subjects.length} subjects,`,
+    `${runDocument.run.terminal_trials} scored rounds across ${runDocument.subjects.length} subjects`,
   );
-  await expect(page.locator(".run-deck")).toContainText(
-    "In this Twenty Questions AI benchmark",
-  );
-  await expect(page.locator(".run-deck")).toContainText("scored rounds");
+  await expect(page.locator(".run-workspace-hero time").first()).toHaveAttribute("datetime", runDocument.run.completed_at);
 
   const roleGuide = page.locator(".role-guide");
   await expect(roleGuide.locator("dt")).toHaveText([

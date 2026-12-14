@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { editionRoute, modelRoute, modelSummaryRoute } from "@/lib/route-location";
+import { editionRoute, modelRoute } from "@/lib/route-location";
 import {
   computed,
   onActivated,
@@ -24,7 +24,7 @@ import RunOverviewPane from "./RunOverviewPane.vue";
 
 const route = useRoute();
 const executionId = computed(() => String(route.params.executionId ?? ""));
-const { document, loading, error } = useKeyedPublicationLoad({
+const { document, loading, error, reload } = useKeyedPublicationLoad({
   parameters: (): [string] => [executionId.value],
   load: getRun,
   initial: () => peekRun(executionId.value),
@@ -32,6 +32,7 @@ const { document, loading, error } = useKeyedPublicationLoad({
   onLoaded: () => applyRunContext(),
 });
 const run = computed(() => document.value?.run ?? null);
+const summarySlug = computed(() => run.value && modelSlug(run.value.model_id));
 const subjects = computed(() => document.value?.subjects ?? []);
 const selectedTargetId = computed(() =>
   typeof route.params.targetId === "string" ? route.params.targetId : null,
@@ -81,7 +82,7 @@ subjectWorkspaceView.preload();
     tabindex="-1"
   >
     <LoadingState v-if="loading && document === null" label="Loading run workspace" />
-    <ErrorState v-else-if="error && document === null" :message="error" />
+    <ErrorState v-else-if="error && document === null" :message="error" @retry="reload" />
 
     <template v-else-if="run">
       <aside class="model-rail" aria-label="Run subjects">
@@ -92,8 +93,8 @@ subjectWorkspaceView.preload();
           </RouterLink>
           <p class="eyebrow">Model under test</p>
           <h2><ModelName :name="run.model_name" compact dark /></h2>
-          <RouterLink class="rail-model-link" :to="modelSlug(run.model_id) ? modelRoute(modelSlug(run.model_id)!) : modelSummaryRoute(run.model_id, run.execution_id)">
-            Model summary →
+          <RouterLink class="rail-model-link" :to="summarySlug ? modelRoute(summarySlug) : editionRoute('models')">
+            {{ summarySlug ? "Model summary" : "All models" }} →
           </RouterLink>
           <div v-if="!isRunOverview" class="rail-score">
             <QuestionScore

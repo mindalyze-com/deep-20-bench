@@ -18,11 +18,14 @@
   spending limit, including retries and failed calls. Prefer focused diagnostic questions
   before a larger, explicitly requested live regression run.
 
-## Mandatory: no commit or push without permission
+## Local commits and external actions
 
-- Never commit, push, tag, release, open a pull request, or publish externally without the
-  user's explicit permission for that action. Requests to fix, build, test, or run authorize
-  local work only.
+- The user uses `main` and `master` interchangeably to mean the repository's default branch.
+  Use its configured name in Git commands.
+- A request to commit, publish, or push authorizes the local commit for that work. For a
+  publication or push, prepare and verify the scoped changes before committing.
+- Requests limited to editing, benchmarking, testing, or building authorize those steps.
+  Tags, releases, pull requests, and other external actions require explicit authorization.
 
 ## Writing
 
@@ -63,12 +66,10 @@ Read and follow the relevant detailed specification before changing these areas:
   data that can be represented by the v9 contract; do not leave it frozen, rename it, or remove
   it merely because v10 or a later schema exists. Keep its companion v9 schema available and
   document any data that cannot be represented in v9.
-- Always ask for separate, explicit confirmation before committing for publication, pushing,
-  or deploying, including GitHub Pages, even when deployment was requested. Prepare and verify
-  the local work first, then identify the exact action, final revision, and destination in the
-  confirmation question. Wait for the answer to that specific question. Approval of an
-  improvement or a generic "yes" is not deployment approval. Push only the final revision on
-  `main`; never push feature or development branches.
+- Ask for one approval immediately before pushing to GitHub. Give the final local commit SHA,
+  repository, and destination branch `main`. Include the GitHub Pages deployment triggered by
+  the push in the same approval. Wait for confirmation of that commit and destination, then
+  push the approved revision to `main`.
 - Never create, save, or deploy a Codex Sites project, `.openai/hosting.json`, or other Sites
   configuration for this repository.
 

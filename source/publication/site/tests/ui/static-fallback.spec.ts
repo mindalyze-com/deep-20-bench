@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import type { EpisodeDocument, SubjectDocument } from "../../src/lib/types";
+import type { EditionsDocument, EpisodeDocument, SubjectDocument } from "../../src/lib/types";
 import { docsRoot, expectMinimumSize, expectNoViewportOverflow, staticPaths, waitForPublication } from "./support/publication";
 
 interface OfficialRunReference {
@@ -12,10 +12,6 @@ interface OfficialRunReference {
 
 interface ManifestFixture {
   official_runs: OfficialRunReference[];
-}
-
-interface EditionsFixture {
-  editions: Array<{ edition_id: string; models: Array<{ model_id: string; slug: string }> }>;
 }
 
 interface ModelFixture {
@@ -36,7 +32,7 @@ interface RunFixture {
 const staticBase = "http://127.0.0.1:4174/";
 const editionsIndex = JSON.parse(
   readFileSync(path.join(docsRoot, "data", "editions.json"), "utf8"),
-) as EditionsFixture;
+) as EditionsDocument;
 const modelDocuments = editionsIndex.editions.flatMap((edition) => edition.models.map((model) => ({
   editionId: edition.edition_id,
   document: JSON.parse(readFileSync(path.join(
@@ -79,6 +75,39 @@ const representativeEpisode = JSON.parse(readFileSync(path.join(
   docsRoot, "data", "runs", representativeExecutionId, "subjects", representativeTargetId,
   "episodes", `${representativeTrialId}.json`,
 ), "utf8")) as EpisodeDocument;
+
+test(
+  "the static 404 offers working recovery links without JavaScript",
+  { tag: ["@static-fallback", "@both", "@smoke"] },
+  async ({ browser }, testInfo) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: testInfo.project.name.startsWith("mobile")
+        ? { width: 320, height: 650 } : { width: 1280, height: 720 },
+    });
+    try {
+      const page = await context.newPage();
+      const missingUrl = new URL("missing/deep-link/", staticBase).href;
+      await page.route(missingUrl, async (route) => {
+        const response = await route.fetch({ url: new URL("404.html", staticBase).href });
+        await route.fulfill({ response, status: 404 });
+      });
+      expect((await page.goto(missingUrl))?.status()).toBe(404);
+      await expect(page).toHaveTitle("Page not found · Deep20Bench");
+      const recovery = page.locator("#route-content");
+      await expect(recovery.getByRole("heading", { name: "Page not found." })).toBeVisible();
+      await expect(recovery.getByRole("link", { name: "Go home" })).toHaveAttribute("href", "/");
+      await expect(recovery.getByRole("link", { name: "All models" })).toHaveAttribute("href", "/models/");
+      await expect(page.locator('link[rel="canonical"], meta[name="robots"]')).toHaveCount(0);
+      await expectNoViewportOverflow(page);
+      await recovery.getByRole("link", { name: "View results" }).click();
+      await expect(page).toHaveURL(new URL("results/", staticBase).href);
+      await expect(page.locator(".results-nav")).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  },
+);
 
 test(
   "episode transcript remains complete without JavaScript and during hydration",
@@ -398,7 +427,7 @@ test(
       await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
       for (const replaced of document.superseded_runs) {
         await page.goto(new URL(`runs/${replaced.execution_id}/`, staticBase).href);
-        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://deep20bench.com/editions/${editionId}/models/${document.slug}/`);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://deep20bench.com/runs/${replaced.execution_id}/`);
         await expect(page.getByRole("heading", { level: 1 }))
           .toContainText(document.result.model.display_name.replace(/ \([^)]*\)$/, ""));
       }

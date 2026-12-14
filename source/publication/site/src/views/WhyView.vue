@@ -16,10 +16,17 @@ usePageRouteContext({
           <p class="eyebrow">Why Deep20Bench</p>
           <h1>Easy to play, hard to play well.</h1>
         </div>
-        <p class="lede">
-          Anyone can play Twenty Questions. Playing it with few questions is hard. That makes it
-          a simple, repeatable test of how well AI models use what they know.
-        </p>
+        <div>
+          <p class="lede">
+            Anyone can play Twenty Questions. Playing it with few questions is hard. That makes it
+            a simple, repeatable test of how well AI models use what they know.
+          </p>
+          <nav class="section-links" aria-label="Why Deep20Bench">
+            <a href="#reasons">What it tests ↓</a>
+            <a href="#limits">Limits ↓</a>
+            <a href="#related-work">Prior work ↓</a>
+          </nav>
+        </div>
       </div>
     </section>
 

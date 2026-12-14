@@ -10,21 +10,6 @@ import {
 } from "./support/publication";
 
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-const knownViolationTargets: Readonly<Record<string, readonly string[]>> = {
-  [subjectPath]: [
-    '.episode-list-heading > .rail-section-label.eyebrow > span[aria-hidden="true"]',
-    ".episode-list-heading > strong",
-    '.episode-rail-heading > .rail-section-label.eyebrow > span[aria-hidden="true"]',
-  ],
-  [episodePath]: [
-    "#episode-tab-reliability > small",
-    "#episode-tab-usage > small",
-    '.episode-list-heading > .rail-section-label.eyebrow > span[aria-hidden="true"]',
-    ".episode-list-heading > strong",
-    '.episode-rail-heading > .rail-section-label.eyebrow > span[aria-hidden="true"]',
-  ],
-};
-
 test(
   "representative page templates have no detectable WCAG A or AA violations",
   { tag: ["@a11y", "@desktop"] },
@@ -33,6 +18,7 @@ test(
       "",
       "results/",
       "methodology/",
+      "about/",
       "data/",
       runPath,
       subjectPath,
@@ -47,10 +33,7 @@ test(
             `${violation.id}:${node.target.join(" > ").replace(/\[data-v-[^\]]+\]/g, "")}`,
         ),
       );
-      const expected = (knownViolationTargets[routePath] ?? []).map(
-        (target) => `color-contrast:${target}`,
-      );
-      expect(fingerprints.sort(), routePath).toEqual([...expected].sort());
+      expect(fingerprints, routePath).toEqual([]);
     }
   },
 );

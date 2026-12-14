@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { date } from "../../src/lib/format";
 import type { ComparisonDocument } from "../../src/lib/types";
 import { expect, test } from "./support/fixture";
 import { expectMinimumSize, expectNoViewportOverflow, modelPath, waitForPublication } from "./support/publication";
@@ -7,6 +8,7 @@ import { expectMinimumSize, expectNoViewportOverflow, modelPath, waitForPublicat
 const document = JSON.parse(readFileSync(path.resolve(
   "tests/fixtures/publication/data/editions/1.0/compare.json"), "utf8")) as ComparisonDocument;
 const selected = document.models.slice(0, 2);
+const runIds = selected.map(model => model.result.execution_id!);
 const modelIds = selected.map(model => model.result.model.model_id);
 const firstSubject = selected[0]!.subjects[0]!;
 
@@ -17,16 +19,16 @@ test("compare loads one bundle and shares model, metric, reference and expanded-
   await waitForPublication(page);
   dataRequests.length = 0;
   await page.locator(".results-nav").getByRole("link", { name: "Compare", exact: true }).click();
-  await expect(page.getByLabel("Add model", { exact: true })).toBeVisible();
-  for (const id of modelIds) await page.getByLabel("Add model", { exact: true }).selectOption(id);
+  await expect(page.getByLabel("Add run", { exact: true })).toBeVisible();
+  for (const id of runIds) await page.getByLabel("Add run", { exact: true }).selectOption(id);
   await expect(page.locator(".compare-selections li")).toHaveCount(2);
   await expect(page.locator('[data-metric="score"] td')).toHaveCount(2);
   await page.getByRole("button", { name: `Expand rounds for ${firstSubject.display_name}`, exact: true }).click();
   await expect(page.locator(`[data-subject="${firstSubject.target_id}"] .compare-round-row`)).toHaveCount(document.iterations);
   await page.getByLabel("Metric", { exact: true }).selectOption("cost");
-  await page.getByLabel("Show differences from").selectOption(modelIds[0]!);
+  await page.getByLabel("Show differences from").selectOption(runIds[0]!);
   await page.getByLabel("Sort subjects").selectOption("gap");
-  await expect(page).toHaveURL(/models=.*metric=cost/);
+  await expect(page).toHaveURL(/runs=.*metric=cost/);
   expect(dataRequests.filter(url => url.endsWith("/compare.json"))).toHaveLength(1);
   expect(dataRequests.filter(url => url.includes("/data/runs/") || /\/data\/editions\/[^/]+\/models\//.test(url))).toHaveLength(0);
   await expectNoViewportOverflow(page);
@@ -47,7 +49,7 @@ test("compare loads one bundle and shares model, metric, reference and expanded-
   await page.reload();
   await expect(page.locator(".compare-selections li")).toHaveCount(2);
   await expect(page.getByLabel("Metric", { exact: true })).toHaveValue("cost");
-  await expect(page.getByLabel("Show differences from")).toHaveValue(modelIds[0]!);
+  await expect(page.getByLabel("Show differences from")).toHaveValue(runIds[0]!);
   await expect(page.locator(`[data-subject="${firstSubject.target_id}"] .compare-round-row`)).toHaveCount(document.iterations);
   expect(page.url()).toBe(shared);
   await expect(page.locator(".compare-scroll").last()).toBeVisible();
@@ -64,29 +66,29 @@ test("model picker marks chosen models, rejects repeat selections and allows re-
   await page.goto(`editions/1.0/results/compare/?models=${modelIds.join(',')}`);
   await expect(page.locator(".compare-selections li")).toHaveCount(2);
   await page.locator(".compare-model-picker > summary").click();
-  const picker = page.getByLabel("Add model", { exact: true });
+  const picker = page.getByLabel("Add run", { exact: true });
   const original = page.url();
   for (const model of selected) {
-    const option = picker.locator(`option[value="${model.result.model.model_id}"]`);
+    const option = picker.locator(`option[value="${model.result.execution_id}"]`);
     await expect(option).toHaveCount(1);
     await expect(option).toHaveJSProperty("disabled", true);
-    await expect(option).toHaveText(`${model.result.model.display_name} - selected`);
+    await expect(option).toHaveText(`${model.result.model.display_name} · ${date(model.result.completed_at!)} - selected`);
   }
   // A native picker can deliver a choice made before its options refreshed.
   await picker.evaluate(async (element: HTMLSelectElement, id) => {
     element.value = id;
     element.dispatchEvent(new Event("change", { bubbles: true }));
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-  }, modelIds[0]!);
+  }, runIds[0]!);
   await expect(picker).toHaveValue("");
   await expect(page).toHaveURL(original);
   await expect(page.locator(".compare-selections li")).toHaveCount(2);
   await expect(page.locator('[data-metric="score"] td')).toHaveCount(2);
   await page.getByRole("button", { name: `Remove ${selected[0]!.result.model.display_name}`, exact: true }).click();
-  const removed = picker.locator(`option[value="${modelIds[0]}"]`);
+  const removed = picker.locator(`option[value="${runIds[0]}"]`);
   await expect(removed).toHaveJSProperty("disabled", false);
-  await expect(removed).toHaveText(selected[0]!.result.model.display_name);
-  await picker.selectOption(modelIds[0]!);
+  await expect(removed).toHaveText(`${selected[0]!.result.model.display_name} · ${date(selected[0]!.result.completed_at!)} · Latest`);
+  await picker.selectOption(runIds[0]!);
   await expect(page.locator(".compare-selections li")).toHaveCount(2);
   await expect(removed).toHaveJSProperty("disabled", true);
   await expect(picker).toHaveValue("");
@@ -97,7 +99,7 @@ test("model picker marks chosen models, rejects repeat selections and allows re-
 test("model-page entry preselects its model and comparison links open real rounds", { tag: ["@both"] }, async ({ page }) => {
   await page.goto(modelPath);
   await waitForPublication(page);
-  const link = page.getByRole("link", { name: "Compare this model", exact: true });
+  const link = page.getByRole("link", { name: "Compare this run", exact: true });
   await expect(link).toBeVisible();
   await link.click();
   await expect(page.locator(".compare-selections li")).toHaveCount(1);
@@ -109,14 +111,21 @@ test("model-page entry preselects its model and comparison links open real round
   await expect(page.locator(".episode-hero")).toBeVisible();
 });
 
-test("unavailable models are explained and a failed bundle request can be retried", { tag: ["@both"] }, async ({ page }) => {
+test("unavailable runs are explained and a failed bundle request can be retried", { tag: ["@both"] }, async ({ page }) => {
+  await page.route("https://**/*", (route) => route.abort());
   await page.route("**/compare.json", route => route.fulfill({ status: 503, body: "Unavailable" }));
-  await page.goto(`editions/1.0/results/compare/?models=${modelIds[0]},M-9999`);
+  const unavailableRun = "BX-20261120-B-0001-official-M9999-001";
+  await page.goto(`editions/1.0/results/compare/?runs=${selected[0]!.result.execution_id},${unavailableRun}`);
   await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
   await page.unroute("**/compare.json");
+  const navigations: string[] = [];
+  page.on("framenavigated", (frame) => {
+    if (frame === page.mainFrame()) navigations.push(frame.url());
+  });
   await page.getByRole("button", { name: "Try again", exact: true }).click();
   await expect(page.locator(".compare-selections li")).toHaveCount(1);
-  await expect(page.locator(".compare-notice")).toContainText("M-9999");
+  await expect(page.locator(".compare-notice")).toContainText(unavailableRun);
+  expect(navigations).toEqual([]);
   await expectNoViewportOverflow(page);
 });
 
@@ -291,7 +300,7 @@ test("subject and round links return to the comparison settings and table positi
     await expect(page).toHaveURL(origin);
     await expect(page.locator(".compare-selections li")).toHaveCount(2);
     await expect(page.getByLabel("Metric", { exact: true })).toHaveValue("cost");
-    await expect(page.getByLabel("Show differences from")).toHaveValue(modelIds[0]!);
+    await expect(page.getByLabel("Show differences from")).toHaveValue(runIds[0]!);
     await expect(page.getByLabel("Sort subjects")).toHaveValue("gap");
     await expect(page.locator(`[data-subject="${firstSubject.target_id}"] .compare-round-row`)).toHaveCount(document.iterations);
     await expect.poll(() => page.evaluate(expected => Math.abs(window.scrollY - expected), top)).toBeLessThanOrEqual(2);

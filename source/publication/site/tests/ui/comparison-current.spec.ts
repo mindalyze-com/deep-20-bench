@@ -8,15 +8,16 @@ import { docsRoot, expectMinimumSize, expectNoViewportOverflow } from "./support
 const comparison = (edition: string) => JSON.parse(readFileSync(path.join(
   docsRoot, "data/editions", edition, "compare.json"), "utf8")) as ComparisonDocument;
 const current = comparison("1.1"); const previous = comparison("1.0");
-const firstFive = current.models.slice(0, 5);
+const ranked = current.models.filter(model => model.result.is_latest !== false);
+const firstFive = ranked.slice(0, 5);
 const ids = firstFive.map(model => model.result.model.model_id);
 const equalBestScores = firstFive.filter(model =>
   model.result.question_score === firstFive[0]!.result.question_score).length;
 const staticBase = "http://127.0.0.1:4174/";
 
 test("uneven model names keep reasoning labels and run controls aligned as columns resize", { tag: ["@both", "@smoke", "@editions"] }, async ({ page }) => {
-  const long = current.models.find(model => model.result.model.display_name === "Muse Spark 1.3 Contributor (high)")!;
-  const short = current.models.find(model => model.result.model.display_name === "GPT-6 Luna (high)")!;
+  const long = ranked.find(model => model.result.model.display_name === "Muse Spark 1.3 Contributor (high)")!;
+  const short = ranked.find(model => model.result.model.display_name === "GPT-6 Luna (high)")!;
   const shortId = short.result.model.model_id;
   await page.goto(`${staticBase}editions/1.1/results/compare/?models=${shortId},${long.result.model.model_id}`);
   await expect(page.locator(".compare-selections li")).toHaveCount(2);
@@ -39,7 +40,7 @@ test("uneven model names keep reasoning labels and run controls aligned as colum
         })).toBeLessThanOrEqual(1);
       }
     }
-    await page.getByLabel("Show differences from", { exact: true }).selectOption(shortId);
+    await page.getByLabel("Show differences from", { exact: true }).selectOption(short.result.execution_id!);
     await expect.poll(() => page.locator(".compare-main-table .compare-run summary").evaluateAll(elements => {
       const tops = elements.map(element => element.getBoundingClientRect().top);
       return Math.max(...tops) - Math.min(...tops);
@@ -61,8 +62,8 @@ test("uneven model names keep reasoning labels and run controls aligned as colum
   const tall = (await title.boundingBox())!.height;
   await page.locator(".compare-model-picker > summary").click();
   await page.getByRole("button", { name: `Remove ${long.result.model.display_name}`, exact: true }).click();
-  const replacement = current.models.find(model => model.result.model.display_name === "Claude Haiku 5.5 (high)")!;
-  await page.getByLabel("Add model", { exact: true }).selectOption(replacement.result.model.model_id);
+  const replacement = ranked.find(model => model.result.model.display_name === "Claude Haiku 5.5 (high)")!;
+  await page.getByLabel("Add run", { exact: true }).selectOption(replacement.result.execution_id!);
   await expect.poll(async () => (await title.boundingBox())!.height).toBeLessThan(tall - 1);
   await expectNoViewportOverflow(page);
 });
@@ -94,7 +95,7 @@ test("two model columns fit portrait phones and wider headers return to inline n
     await expectNoViewportOverflow(page);
   }
   await page.locator(".compare-model-picker > summary").click();
-  await page.getByLabel("Add model", { exact: true }).selectOption(ids[2]!);
+  await page.getByLabel("Add run", { exact: true }).selectOption(firstFive[2]!.result.execution_id!);
   await expect(page.locator(".compare-selections li")).toHaveCount(3);
   await expect(page.locator(".compare-mobile-hint")).toHaveCount(2);
   await page.setViewportSize({ width: 1280, height: 844 });
@@ -112,7 +113,7 @@ test("five-model static comparisons hydrate without extra result requests and fi
   page.on("request", request => { if (/\/data\/(?:runs\/|editions\/[^/]+\/(?:compare|leaderboard|models))/.test(request.url())) resultRequests.push(request.url()); });
   await page.goto(`${staticBase}editions/1.1/results/compare/?models=${ids.join(',')}&expanded=T-0005`);
   await expect(page.locator(".compare-selections li")).toHaveCount(5);
-  await expect(page.getByLabel("Add model", { exact: true })).toBeDisabled();
+  await expect(page.getByLabel("Add run", { exact: true })).toBeDisabled();
   await expect(page.locator('[data-metric="score"] td[data-state="best"]')).toHaveCount(equalBestScores === firstFive.length ? 0 : equalBestScores);
   await expect(page.locator('[data-subject="T-0005"] .compare-round-row')).toHaveCount(current.iterations);
   expect(resultRequests).toEqual([]);
@@ -143,19 +144,24 @@ test("five-model static comparisons hydrate without extra result requests and fi
   expect(result.violations).toEqual([]);
   await page.getByRole("button", { name: `Remove ${firstFive[4]!.result.model.display_name}`, exact: true }).click();
   await expect(page.locator(".compare-selections li")).toHaveCount(4);
-  await expect(page.getByLabel("Add model", { exact: true })).toBeEnabled();
+  await expect(page.getByLabel("Add run", { exact: true })).toBeEnabled();
 });
 
 test("edition switches keep shared model identities and use destination round counts", { tag: ["@both", "@editions"] }, async ({ page }) => {
-  const shared = current.models.find(model => previous.models.some(old => old.result.model.model_id === model.result.model.model_id))!;
-  const missing = current.models.find(model => !previous.models.some(old => old.result.model.model_id === model.result.model.model_id))!;
-  await page.goto(`${staticBase}editions/1.1/results/compare/?models=${shared.result.model.model_id},${missing.result.model.model_id}&expanded=T-0001`);
+  const shared = ranked.find(model => previous.models.some(old => old.result.model.model_id === model.result.model.model_id))!;
+  const missing = ranked.find(model => !previous.models.some(old => old.result.model.model_id === model.result.model.model_id))!;
+  await page.goto(`${staticBase}editions/1.1/results/compare/?models=${shared.result.model.model_id},${missing.result.model.model_id}&baseline=${shared.result.model.model_id}&expanded=T-0001`);
   await expect(page.locator(".compare-selections li")).toHaveCount(2);
   await page.locator(".edition-trigger").click();
   await page.locator(".edition-links a").filter({ hasText: "v1.0" }).click();
   await expect(page).toHaveURL(/\/editions\/1.0\/results\/compare\//);
   await expect(page.locator(".compare-selections li")).toHaveCount(1);
-  await expect(page.locator(".compare-notice")).toContainText("not in this edition");
+  const target = previous.models.find(model => model.result.is_latest !== false &&
+    model.result.model.model_id === shared.result.model.model_id)!.result.execution_id!;
+  const query = new URL(page.url()).searchParams;
+  expect(query.get("runs")).toBe(target);
+  expect(query.get("baseline")).toBeNull();
+  await expect(page.locator(".compare-notice")).toContainText("latest run of each available model");
   await expect(page.locator('[data-subject="T-0001"] .compare-round-row')).toHaveCount(previous.iterations);
   await expectNoViewportOverflow(page);
 });

@@ -458,8 +458,10 @@ versioned embedded page-state document contains only the existing public manifes
 leaderboard, run, and related result documents needed for the initial route. Browser-only
 charts and interactions start after hydration. The shared ECharts module download and SVG
 initialization wait until a reserved chart container approaches the viewport; prerendered text,
-tables, links, and container dimensions remain available immediately. A failed module download
-shows a reload notice without removing static results. Offscreen charts retain pending data updates. Chart refreshes
+tables, links, and container dimensions remain available immediately. Charts show a loading
+message while they wait. A failed chart collapses to an inline retry button. Retrying requests
+the chart module again without reloading the page, and static results remain usable.
+Offscreen charts retain pending data updates. Chart refreshes
 resize only when dimensions change, and cached route activation resumes observation.
 The document preloads the locally bundled normal Latin display and body fonts. Build-time URL
 resolution preserves the configured base path and content-hashed asset names.
@@ -610,10 +612,11 @@ work under GitHub Pages. Local verification uses an
 HTTP origin because clean history routes and later route-data requests do not support direct
 `file://` navigation.
 
-GitHub Pages is configured to publish from `main` and `/docs`. Pushing the reviewed generated
-directory is the publication approval. GitHub does not run the benchmark or regenerate the
-site. A keyless CI job may run tests and `publication build --check`, but it does not need a
-deployment workflow for this branch-folder arrangement.
+GitHub Pages publishes from `main` and `/docs`. The single approval in
+`AGENTS.md` covers the final push and the Pages deployment it triggers. GitHub does not run
+the benchmark or regenerate the site. A keyless CI job may run tests and
+`publication build --check`, but it does not need a deployment workflow for this branch-folder
+arrangement.
 
 Generated content must be deterministic apart from the declared build time:
 
