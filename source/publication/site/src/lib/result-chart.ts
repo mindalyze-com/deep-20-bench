@@ -37,7 +37,7 @@ export const leaderboardScoreDot = (
 };
 
 export const questionScoreChartSummary =
-  "Lower is better. The blue marker is the average question score. The line is its 95% confidence interval (CI); darker lines are wider. The side plot shows each CI width in three equal bands.";
+  "Lower is better. The blue dot shows the average question score. The line above it shows the 95% confidence interval (CI). The side plot shows each CI width in three equal bands.";
 
 export const questionScoreRankingRule =
   "Models rank by exact average score, then by narrower 95% confidence interval (CI). Equal scores and CI widths share a rank.";

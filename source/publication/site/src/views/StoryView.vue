@@ -816,7 +816,7 @@ details.news-group > .news-entry {
 }
 
 .work-year {
-  color: var(--blue);
+  color: var(--blue-ink);
   font: var(--font-weight-bold) var(--text-small) var(--font-mono);
 }
 

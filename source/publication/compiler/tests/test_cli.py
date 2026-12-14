@@ -228,8 +228,8 @@ def test_generated_homepage_has_prerendered_vue_content() -> None:
             for edition in editions["editions"] if edition["edition_id"] == "1.1"
             for model in edition["models"]
         }
-        for run in current.official_runs:
-            assert f'href="/editions/1.1/models/{slugs[run.model_id]}/"' in entry
+        for row in current.leaderboard:
+            assert f'href="/editions/1.1/models/{slugs[row.model.model_id]}/"' in entry
     else:
         assert "No complete 1.1 results yet" in entry_copy
     assert "Rather yes" in entry_copy

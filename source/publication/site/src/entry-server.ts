@@ -6,6 +6,7 @@ import { clearRouteContext } from "./lib/route-context";
 import { createPublicationApp } from "./publication-app";
 
 export { pageStructuredData } from "./lib/structured-data";
+export { notFoundPageMetadata } from "./lib/page-metadata";
 
 export interface RenderedPublicationPage {
   appHtml: string;

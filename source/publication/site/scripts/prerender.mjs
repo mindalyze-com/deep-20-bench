@@ -147,7 +147,8 @@ const subjectDocuments = new Map(
 );
 
 const serverEntryPath = join(serverRoot, "entry-server.js");
-const { renderPublicationPage, pageStructuredData } = await import(pathToFileURL(serverEntryPath).href);
+const { renderPublicationPage, pageStructuredData, notFoundPageMetadata } =
+  await import(pathToFileURL(serverEntryPath).href);
 
 const escapeHtml = (value) =>
   value
@@ -297,31 +298,32 @@ const structuredData = (route) => {
 };
 
 const metadataHtml = (template, route, appHtml, documents) => {
-  const canonical = routeUrl(route.canonicalRoute);
+  const canonical = route === null ? null : routeUrl(route.canonicalRoute);
+  const { browserTitle, description } = route ?? notFoundPageMetadata;
   const image = new URL("og.webp", canonicalUrl).href;
   let html = template;
   html = replaceUnique(
     html,
     /<meta\s+name="description"\s+content="[^"]*"\s*\/>/g,
-    `<meta name="description" content="${escapeHtml(route.description)}" />`,
+    `<meta name="description" content="${escapeHtml(description)}" />`,
     "description",
   );
   html = replaceUnique(
     html,
     /<meta property="og:title" content="[^"]*" \/>/g,
-    `<meta property="og:title" content="${escapeHtml(route.browserTitle)}" />`,
+    `<meta property="og:title" content="${escapeHtml(browserTitle)}" />`,
     "Open Graph title",
   );
   html = replaceUnique(
     html,
     /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/g,
-    `<meta property="og:description" content="${escapeHtml(route.description)}" />`,
+    `<meta property="og:description" content="${escapeHtml(description)}" />`,
     "Open Graph description",
   );
   html = replaceUnique(
     html,
     /<meta property="og:url" content="[^"]*" \/>/g,
-    `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
+    canonical === null ? "" : `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
     "Open Graph URL",
   );
   html = replaceUnique(
@@ -333,31 +335,31 @@ const metadataHtml = (template, route, appHtml, documents) => {
   html = replaceUnique(
     html,
     /<meta name="twitter:title" content="[^"]*" \/>/g,
-    `<meta name="twitter:title" content="${escapeHtml(route.browserTitle)}" />`,
+    `<meta name="twitter:title" content="${escapeHtml(browserTitle)}" />`,
     "Twitter title",
   );
   html = replaceUnique(
     html,
     /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/g,
-    `<meta name="twitter:description" content="${escapeHtml(route.description)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
     "Twitter description",
   );
   html = replaceUnique(
     html,
     /<link rel="canonical" href="[^"]*" \/>/g,
-    `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+    canonical === null ? "" : `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
     "canonical URL",
   );
   html = replaceUnique(
     html,
     /<title>.*?<\/title>/gs,
-    `<title>${escapeHtml(route.browserTitle)}</title>`,
+    `<title>${escapeHtml(browserTitle)}</title>`,
     "document title",
   );
   html = replaceUnique(
     html,
     /<!-- deep20-structured-data -->/g,
-    structuredData(route)
+    (route === null ? [] : structuredData(route))
       .map((data) => `<script type="application/ld+json">${safeJson(data)}</script>`)
       .join("\n    "),
     "structured-data marker",
@@ -371,14 +373,16 @@ const metadataHtml = (template, route, appHtml, documents) => {
   html = replaceUnique(
     html,
     /<div id="app"><\/div>/g,
-    `<div id="app">${appHtml}</div>`,
+    () => `<div id="app">${appHtml}</div>`,
     "application root",
   );
-  const state = safeJson({ schema_version: 1, documents });
-  html = html.replace(
-    "</body>",
-    `<script id="deep20-page-state" type="application/json">${state}</script>\n  </body>`,
-  );
+  if (route !== null) {
+    const state = safeJson({ schema_version: 1, documents });
+    html = html.replace(
+      "</body>",
+      `<script id="deep20-page-state" type="application/json">${state}</script>\n  </body>`,
+    );
+  }
   return html.replace(/[ \t]+$/gm, "");
 };
 
@@ -397,20 +401,14 @@ for (const route of routes) {
   writeFileSync(output, html, "utf8");
 }
 
-let notFound = clientTemplate;
-notFound = replaceUnique(
-  notFound,
-  /<link rel="canonical" href="[^"]*" \/>/g,
-  "",
-  "404 canonical URL",
+// A host can serve this document for any path. Start the client router from the
+// requested URL without hydrating the generic 404 tree.
+const notFound = await renderPublicationPage("/404.html", [editionsDocument, manifestDocument]);
+writeFileSync(
+  join(outputRoot, "404.html"),
+  metadataHtml(withPageStyles(notFound.modules), null, notFound.appHtml, []),
+  "utf8",
 );
-notFound = replaceUnique(
-  notFound,
-  /<!-- deep20-structured-data -->/g,
-  "",
-  "404 structured-data marker",
-);
-writeFileSync(join(outputRoot, "404.html"), notFound.replace(/[ \t]+$/gm, ""), "utf8");
 
 const sitemapLocations = routes
   .filter((route) => route.sitemapIncluded)

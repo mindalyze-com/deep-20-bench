@@ -379,18 +379,23 @@ const scoreChartOption = (width: number): EChartsOption => {
   const theme = readChartTheme();
   const axisFontSize = chartTextSize(width, 10, 11);
   const categoryFontSize = chartTextSize(width, 10, 12);
+  const markerSize = mobile ? 11 : 19;
+  const markerBorder = 3;
+  const cap = mobile ? 5 : 6;
+  // Keep short intervals clear of the dot without changing their width or position on the score axis.
+  const intervalOffset = Math.ceil((markerSize + markerBorder) / 2) + cap + 2;
   const renderConfidenceInterval: CustomSeriesRenderItem = (_parameters, api) => {
     const categoryIndex = Number(api.value(2));
+    const item = props.items[categoryIndex];
+    const detail = item === undefined ? undefined : confidenceDetailFor(item);
+    if (detail === undefined) return;
     const lower = api.coord([Number(api.value(0)), categoryIndex]);
     const upper = api.coord([Number(api.value(1)), categoryIndex]);
     const lowerX = lower[0] ?? 0;
-    const lowerY = lower[1] ?? 0;
+    const lowerY = (lower[1] ?? 0) - intervalOffset;
     const upperX = upper[0] ?? 0;
-    const upperY = upper[1] ?? 0;
-    const cap = mobile ? 5 : 6;
-    const item = props.items[categoryIndex];
-    const detail = item === undefined ? undefined : confidenceDetailFor(item);
-    const stroke = confidenceBandColor(theme, detail?.band ?? null);
+    const upperY = (upper[1] ?? 0) - intervalOffset;
+    const stroke = confidenceBandColor(theme, detail.band);
     return {
       type: "group",
       children: [
@@ -418,7 +423,7 @@ const scoreChartOption = (width: number): EChartsOption => {
     animationEasing: "cubicOut",
     aria: {
       enabled: true,
-      description: `${scoreCollectionLabel}. Each solid blue marker is the average question score; lower is better. Each colored line is the 95 percent confidence interval of that average. Its color matches the CI width plot.${showRepeatAverages.value ? " Grey diamonds show the average for each round number across all subjects; darker diamonds mean several averages are equal." : ""} The horizontal axis runs from ${scoreAxis(mobile).min} to ${scoreAxis(mobile).max}. ${props.items
+      description: `${scoreCollectionLabel}. Each solid blue marker is the average question score. Lower is better. The colored line above it is the 95 percent confidence interval of that average. Its color matches the CI width plot.${showRepeatAverages.value ? " Grey diamonds show the average for each round number across all subjects; darker diamonds mean several averages are equal." : ""} The horizontal axis runs from ${scoreAxis(mobile).min} to ${scoreAxis(mobile).max}. ${props.items
         .map(
           (item, index) => {
             const detail = confidenceDetailFor(item);
@@ -610,15 +615,14 @@ const scoreChartOption = (width: number): EChartsOption => {
           name: item.label,
           value: [item.value, item.label],
         })),
-        // Smaller phone markers keep narrow confidence intervals visible.
-        symbolSize: mobile ? 11 : 19,
+        symbolSize: markerSize,
         cursor: props.items.some((item) => item.link !== undefined)
           ? "pointer"
           : "default",
         itemStyle: {
           color: theme.roles.guesser,
           borderColor: theme.surface,
-          borderWidth: 3,
+          borderWidth: markerBorder,
         },
         label: {
           show: false,

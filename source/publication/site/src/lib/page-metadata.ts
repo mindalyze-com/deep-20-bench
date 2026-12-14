@@ -1,5 +1,10 @@
 import type { RouteMetadata } from "./route-metadata";
 
+export const notFoundPageMetadata = {
+  browserTitle: "Page not found · Deep20Bench",
+  description: "This Deep20Bench page does not exist.",
+} as const;
+
 /** Keep the browser head aligned with the same metadata used for initial HTML. */
 export const applyPageMetadata = (
   metadata: RouteMetadata | undefined,
@@ -7,9 +12,8 @@ export const applyPageMetadata = (
 ): void => {
   if (typeof document === "undefined") return;
 
-  const title = metadata?.browser_title ?? "Page not found · Deep20Bench";
-  const description = metadata?.description ??
-    "This Deep20Bench page does not exist.";
+  const title = metadata?.browser_title ?? notFoundPageMetadata.browserTitle;
+  const description = metadata?.description ?? notFoundPageMetadata.description;
   const canonicalUrl = metadata === undefined ? null : new URL(
     metadata.canonical_route === "" ? "" : `${metadata.canonical_route}/`,
     canonicalBase,

@@ -16,6 +16,33 @@ const { episodePath, runPath, subjectPath } = derivePublicationPaths(
   path.join(docsRoot, "data"),
 );
 
+test("narrow phone score dots leave their confidence intervals visible", {
+  tag: ["@current-data", "@mobile", "@smoke", "@editions"],
+}, async ({ page }) => {
+  await page.route("https://**/*", (route) => route.abort());
+  await page.setViewportSize({ width: 320, height: 650 });
+  await page.goto("http://127.0.0.1:4174/editions/1.1/results/");
+  await page.getByRole("link", { name: "Score chart" }).click();
+  const plot = page.locator(".score-dot-plot-canvas--score svg");
+  await expect(plot).toBeVisible();
+  const intervals = await plot.evaluate((svg) => {
+    const markerColor = getComputedStyle(document.documentElement)
+      .getPropertyValue("--role-guesser").trim();
+    const dots = [...svg.querySelectorAll(`[fill="${markerColor}"]`)].slice(0, 2);
+    return [...svg.querySelectorAll('path[stroke-width="2.6"]')].slice(0, 2)
+      .map((line, index) => {
+        const interval = line.getBoundingClientRect();
+        const dot = dots[index]?.getBoundingClientRect();
+        return { width: interval.width, gap: (dot?.top ?? interval.bottom) - interval.bottom };
+      });
+  });
+  expect(intervals).toHaveLength(2);
+  for (const interval of intervals) {
+    expect(interval.width).toBeGreaterThan(0);
+    expect(interval.gap).toBeGreaterThan(5);
+  }
+});
+
 test("every current model opens from the model index and returns to it", {
   tag: ["@current-data", "@both", "@smoke"],
 }, async ({ page, browserName }) => {

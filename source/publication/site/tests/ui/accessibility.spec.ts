@@ -18,6 +18,7 @@ test(
       "",
       "results/",
       "methodology/",
+      "about/",
       "data/",
       runPath,
       subjectPath,
